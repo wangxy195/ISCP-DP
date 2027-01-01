@@ -1,4 +1,4 @@
-package com.iscp.dp.dp01.dp01001.imports;
+package com.iscp.dp.workflow;
 
 import java.nio.charset.StandardCharsets;
 import java.security.*;
@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Preserve the sorted, ASCII-escaped snapshot representation used by existing batches. */
-public final class Dp01001Digest {
+public final class SnapshotDigest {
     private static final JsonMapper JSON=JsonMapper.builder().build();
 
     public static String hash(byte[] bytes) {

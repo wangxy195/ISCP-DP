@@ -1,0 +1,110 @@
+package com.iscp.dp.workflow;
+
+import java.time.*;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.*;
+import static com.iscp.dp.workflow.SnapshotDigest.digest;
+
+public record PlanningSource(String id,long product,String version,String snapshot,ObjectNode config,
+                             boolean valid,String hash,PlanningSource upstream) {
+    private static final JsonMapper JSON=JsonMapper.builder().build();
+    private static final Map<String,String> PARENTS=Map.ofEntries(
+        Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
+        Map.entry("handover","customer:"),Map.entry("calendar",""),Map.entry("cycle","calendar:"),
+        Map.entry("freeze","cycle:"),Map.entry("template","freeze:"),Map.entry("submission","cycle:"),
+        Map.entry("comparison","freeze:"),Map.entry("audit","comparison:"));
+
+    public ObjectNode visibleConfig(String prefix) {
+        if (prefix.equals("quality:")) {
+            var reduced=JSON.createObjectNode();
+            for (String key:List.of("day","window","owner","cutoff")) reduced.set(key,config.get(key));
+            return reduced;
+        }
+        var copy=config.deepCopy();
+        if (prefix.equals("audit:")) copy.remove("actions");
+        return copy;
+    }
+
+    private static void cutoff(ObjectNode config,String kind) {
+        Instant limit=OffsetDateTime.parse(config.path("cutoff").asString()).toInstant();
+        String key=switch (kind) {
+            case "audit" -> "actions";
+            case "quality" -> "paths";
+            default -> "facts";
+        };
+        var visible=JSON.createArrayNode();
+        var latest=new LinkedHashMap<String,JsonNode>();
+        for (var item:config.path(key)) {
+            var at=OffsetDateTime.parse(item.get(kind.equals("audit")?"occurred_at":"at").asString()).toInstant();
+            if (at.isAfter(limit)) continue;
+            if (kind.equals("comparison")) {
+                String leaf=item.get("leaf").asString();
+                var prior=latest.get(leaf);
+                if (prior==null || at.isAfter(OffsetDateTime.parse(prior.get("at").asString()).toInstant())) latest.put(leaf,item);
+            } else visible.add(item);
+        }
+        latest.values().forEach(visible::add);
+        config.set(key,visible);
+    }
+
+    /** Cache only for one request so a revoked source is checked again on the next operation. */
+    public static class Reader {
+        private final JdbcTemplate db;
+        private final String scope;
+        private final Map<List<String>,PlanningSource> cache=new HashMap<>();
+
+        public Reader(JdbcTemplate db,String scope) {
+            this.db=db;
+            this.scope=scope;
+        }
+
+        public PlanningSource get(String region,String id) {
+            var key=List.of(region,id);
+            if (cache.containsKey(key)) return cache.get(key);
+            // Match the representation of database-local timestamps in persisted hashes.
+            var entries=db.queryForList("""
+                SELECT s.product_id,v.version_code,v.snapshot_id,s.config::text AS config,
+                    s.active AND s.expires>now() AND s.available<=now() AS valid,
+                    to_char(s.available,'YYYY-MM-DD HH24:MI:SS')||
+                    CASE WHEN to_char(s.available,'US')='000000' THEN '' ELSE to_char(s.available,'.US') END||
+                    to_char(s.available,'TZH:TZM') AS available,
+                    to_char(s.expires,'YYYY-MM-DD HH24:MI:SS')||
+                    CASE WHEN to_char(s.expires,'US')='000000' THEN '' ELSE to_char(s.expires,'.US') END||
+                    to_char(s.expires,'TZH:TZM') AS expires
+                FROM dp.sale_source s JOIN dp.product_version v ON v.id=s.product_id AND v.model=s.model
+                WHERE s.id=? AND s.model=? AND s.region=? AND v.tenant='T-DEMO' AND v.bu='MBG'
+                """,id,scope,region);
+            if (entries.isEmpty()) throw new NoSuchElementException("Source unavailable");
+            var s=entries.getFirst();
+            long product=((Number)s.get("product_id")).longValue();
+            String version=(String)s.get("version_code"),snapshot=(String)s.get("snapshot_id");
+            var cfg=(ObjectNode)JSON.readTree((String)s.get("config"));
+            Object start=s.get("available"),end=s.get("expires");
+            boolean valid=Boolean.TRUE.equals(s.get("valid"));
+            String hash=digest("DEMO-01",id,product,cfg,start,end);
+            String[] parts=region.split(":",2);
+            String kind=parts.length==1?"":parts[0];
+            PlanningSource parent=null;
+            if (kind.equals("quality")) {
+                cutoff(cfg,kind);
+                hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
+            } else if (PARENTS.containsKey(kind)) {
+                parent=get(PARENTS.get(kind)+parts[1],cfg.get("upstream").asString());
+                valid&=parent.valid && parent.product==product;
+                hash=digest(hash,parent.hash);
+                if (kind.equals("audit") || kind.equals("comparison")) {
+                    cutoff(cfg,kind);
+                    hash=digest("DEMO-01",id,product,snapshot,cfg,start,end,parent.hash);
+                }
+                if (kind.equals("demand")) valid&="DP-02-004".equals(parent.config.path("producer").asString(""));
+                if (kind.equals("customer")) valid&=parent.config.path("leaves").has(cfg.path("channel").asString());
+            }
+            var result=new PlanningSource(id,product,version,snapshot,cfg,valid,hash,parent);
+            cache.put(key,result);
+            return result;
+        }
+    }
+}

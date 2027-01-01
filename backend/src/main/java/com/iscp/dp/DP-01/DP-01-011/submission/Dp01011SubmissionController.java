@@ -1,14 +1,14 @@
 package com.iscp.dp.dp01.dp01011.submission;
 
-import com.iscp.dp.access.EvidenceController;
+import com.iscp.dp.workflow.RecordsController;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01011")
-public class Dp01011SubmissionController extends EvidenceController {
+public class Dp01011SubmissionController extends RecordsController {
     public Dp01011SubmissionController(JdbcTemplate db) {
-        super(db, "DP-01-011", "submission:");
+        super(db, "DP-01-011", "submission:", "cycle_id=2027-04 level_id=MODEL responsibility=E1");
     }
 }

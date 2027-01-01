@@ -2,7 +2,7 @@ package com.iscp.dp.dp09.dp09005.businessaudit;
 
 import java.util.*;
 import tools.jackson.databind.JsonNode;
-import com.iscp.dp.access.EvidenceController;
+import com.iscp.dp.workflow.RecordsController;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -10,9 +10,9 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09005")
-public class Dp09005BusinessAuditController extends EvidenceController {
+public class Dp09005BusinessAuditController extends RecordsController {
     public Dp09005BusinessAuditController(JdbcTemplate db) {
-        super(db, "DP-09-005", "audit:");
+        super(db, "DP-09-005", "audit:", "object_id=PLAN revision=R1 request_no=Q9");
     }
 
     private static final String[] FIELDS=("source_ref day object_id revision request_no audit_action operator "+

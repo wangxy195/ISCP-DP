@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.*;
-import static com.iscp.dp.dp01.dp01001.imports.Dp01001Digest.*;
+import static com.iscp.dp.workflow.SnapshotDigest.*;
 
 @RestController
 @Transactional

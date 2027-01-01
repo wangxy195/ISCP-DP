@@ -1,7 +1,7 @@
 package com.iscp.dp.dp01.dp01001.approval;
 
 import com.iscp.dp.dp01.dp01001.imports.Dp01001Preflight;
-import com.iscp.dp.dp01.dp01001.imports.Dp01001Digest;
+import com.iscp.dp.workflow.SnapshotDigest;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -29,7 +29,7 @@ final class Dp01001ReviewEvidence {
     }
 
     static String fingerprint(JsonNode d) {
-        return Dp01001Digest.digest(RULE,d.get("id"),d.get("base_id"),d.get("code"),d.get("rev"),
+        return SnapshotDigest.digest(RULE,d.get("id"),d.get("base_id"),d.get("code"),d.get("rev"),
             d.get("window_from"),d.get("window_to"),d.get("catalog"),d.get("source_ref"),d.get("paths"),d.get("substitutions"));
     }
 

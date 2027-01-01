@@ -17,7 +17,7 @@ public abstract class EvidenceController extends RegionController {
         super(db,feature,prefix);
     }
 
-    protected record Grant(boolean metrics, boolean reviewer, List<String> children) {}
+    protected record Grant(boolean metrics, boolean reviewer, List<String> children, Set<String> roles, boolean download) {}
     protected record Context(String scope, String region, String actor, Grant grant) {}
     protected interface Read { Object run(Context c); }
 
@@ -52,7 +52,7 @@ public abstract class EvidenceController extends RegionController {
             (full.isEmpty()?roles:full).stream().anyMatch(r -> Boolean.TRUE.equals(r.get("quantity")));
         boolean reviewer=full.stream().anyMatch(r -> Set.of("editor","reviewer").contains(r.get("role")));
         return first(db.query("""
-            SELECT metrics,customer_ids FROM dp.sale_access WHERE model=? AND region=? AND actor=?
+            SELECT metrics,customer_ids,download FROM dp.sale_access WHERE model=? AND region=? AND actor=?
             """,(rs,i) -> {
             List<String> children=List.of();
             if (customer) {
@@ -63,7 +63,11 @@ public abstract class EvidenceController extends RegionController {
                     throw new Denied(404,"Not Found");
                 if (!values.contains("*")) children=values;
             }
-            return new Grant(quantity && rs.getBoolean(1),reviewer && children.isEmpty(),children);
+            var allowed=new TreeSet<String>();
+            if (!children.isEmpty()) allowed.add("limited");
+            else for (var role:full) allowed.add((String)role.get("role"));
+            return new Grant(quantity && rs.getBoolean(1),reviewer && children.isEmpty(),children,
+                allowed,children.isEmpty() && rs.getBoolean(3));
         },model,region,actor));
     }
 
