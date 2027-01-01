@@ -1,0 +1,13 @@
+.approval{overflow-wrap:anywhere}
+.approval h1{font-size:28px}
+.approval .version,.approval .task{display:block;padding:16px;background:#edf4fa;border-radius:10px;margin:18px 0}
+.approval .version{display:flex;justify-content:space-between;background:#123955;color:white;font-size:18px}
+.approval .task p{margin:8px 0 0;font-size:14px}
+.approval small{display:block;line-height:1.6;color:#52687b}
+.approval input:not([type=checkbox]),.approval select{padding:10px;border:1px solid #acbecf;border-radius:7px;margin:6px;background:white;color:#16304d;font:inherit}
+.approval fieldset{border:0;border-top:1px solid #dae4ed;margin:20px 0;padding:14px 0;min-width:0}
+.approval fieldset label{display:block;margin:8px 0}
+.approval input:not([type=checkbox]){width:min(95%,420px)}
+.approval [role=status]{color:#08645f}
+.approval .failure[role=status]{color:#9b351b}
+.approval summary{cursor:pointer}

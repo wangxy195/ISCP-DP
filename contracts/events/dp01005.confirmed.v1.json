@@ -1,0 +1,86 @@
+{
+  "event_type": "dp01005.confirmed.v1",
+  "feature": "DP-01-005",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-07-007",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "origin",
+      "demand_type",
+      "unit",
+      "day"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01005.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable demand dictionary version",
+    "source_id": "type and conversion table bound to DP-02-004",
+    "report_id": "frozen conversion and contribution evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-07-007"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "dictionary": {
+    "endpoint": "GET /api/dp/v1/features/dp01005/dictionary",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "origin",
+      "demand_type",
+      "unit",
+      "quantity",
+      "factor",
+      "base_unit",
+      "measure_kind",
+      "result_value",
+      "included",
+      "parent_ref",
+      "contribution",
+      "order_quantity",
+      "snapshot"
+    ],
+    "aggregation": "Sum contribution by compatible scope, day, base unit and version. Keep orders separate for reconciliation. Reference and included increment contribute zero.",
+    "reconciliation": "One row per validated source key. Compare report_id and result_hash against frozen evidence. Historical reads cannot advance the consumer."
+  },
+  "input": {
+    "producer": "DP-02-004",
+    "scope": [
+      "model",
+      "region",
+      "snapshot"
+    ],
+    "required": [
+      "sources",
+      "totals",
+      "producer",
+      "snapshot"
+    ],
+    "totals": "Keyed by parent_ref with origin, day, unit and quantity. No implicit parent or default conversion."
+  }
+}

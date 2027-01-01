@@ -1,0 +1,78 @@
+{
+  "event_type": "dp01012.confirmed.v1",
+  "feature": "DP-01-012",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-05-002",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "bu",
+      "location",
+      "mfg_week"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01012.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable calendar mapping version",
+    "source_id": "ROL calendar linked to DP-01-002",
+    "report_id": "frozen daily mapping and workday evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-05-002"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-002",
+    "required": [
+      "warehouses",
+      "zone"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ]
+  },
+  "calendar": {
+    "endpoint": "GET /api/dp/v1/features/dp01012/calendar",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "bu",
+      "location",
+      "zone",
+      "mfg_week",
+      "fiscal_month",
+      "week_qty",
+      "fiscal_slice",
+      "result_value",
+      "days",
+      "source_id",
+      "snapshot"
+    ],
+    "semantics": "Seven local days per original MFG week. Fiscal slices sum to week_qty. Read historical versions explicitly, never mix generations."
+  }
+}

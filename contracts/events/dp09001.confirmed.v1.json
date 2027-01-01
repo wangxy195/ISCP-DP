@@ -1,0 +1,110 @@
+{
+  "event_type": "dp09001.confirmed.v1",
+  "feature": "DP-09-001",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-07-001",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "parent_version",
+      "range_id",
+      "leaf_key"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp09001.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "independent derived content version",
+    "source_id": "fixed source extract",
+    "report_id": "immutable comparison evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-07-001",
+    "release_id": "delivery batch UUID",
+    "digests": "payload digest per destination",
+    "parent_version": "read-only source version code"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-008",
+    "required": [
+      "parent_version",
+      "scope",
+      "day",
+      "cutoff",
+      "parameters",
+      "facts",
+      "leaves"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ],
+    "simulation": [
+      "upstream",
+      "snapshot_id"
+    ]
+  },
+  "comparison": {
+    "endpoint": "GET /api/dp/v1/features/dp09001/comparison",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id",
+      "historical?"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "parent_version",
+      "range_id",
+      "leaf_key",
+      "base_qty",
+      "derived_qty",
+      "change_type",
+      "result_value",
+      "inherited",
+      "fact_ref",
+      "cutoff",
+      "parameters",
+      "master_snapshot",
+      "source_id",
+      "snapshot",
+      "source_hash"
+    ],
+    "semantics": "Null delta on added/deleted rows. Inherited count includes common leaves only. Work copy retains unedited facts at cutoff. Historical reads are replay only."
+  },
+  "delivery": {
+    "request": [
+      "event_id",
+      "version_id",
+      "release_id",
+      "target",
+      "payload_digest"
+    ],
+    "response": [
+      "retry_seq",
+      "receipt",
+      "applied"
+    ],
+    "semantics": "One success per destination and release. Ack receipt is stable. Mismatched digest returns E108. Newer consumed versions reverse previous values before applying changes. Older generations cannot replace current consumption."
+  }
+}

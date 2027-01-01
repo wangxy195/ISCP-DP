@@ -1,0 +1,5 @@
+.sales .cal-input input{width:136px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:6px;overflow:auto}
+.cal-week>div{display:grid;gap:6px;padding:10px;background:#f2f6fa;border-top:3px solid #bbcbd7;font-size:13px}
+.cal-week .work{background:white;border-color:#08746f}
+.cal-week .gap{background:#fff4df;color:#903e0b;border-color:#dd813e}

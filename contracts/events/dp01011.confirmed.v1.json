@@ -1,0 +1,98 @@
+{
+  "event_type": "dp01011.confirmed.v1",
+  "feature": "DP-01-011",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-13-001",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "cycle_id",
+      "level_id",
+      "responsibility"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01011.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable template version",
+    "source_id": "responsibility catalog and upstream cycle snapshot",
+    "report_id": "checked reporting units, role assignments and affected batches",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-13-001"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-007",
+    "required": [
+      "segments"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ],
+    "simulation": [
+      "ranges",
+      "submitters",
+      "auditors",
+      "submitter",
+      "auditor",
+      "escalate_to"
+    ]
+  },
+  "submission_templates": {
+    "endpoint": "GET /api/dp/v1/features/dp01011/submission-templates",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id",
+      "historical?"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "cycle_id",
+      "submit_level",
+      "responsibility",
+      "plan_level",
+      "child_count",
+      "customer",
+      "machine",
+      "configs",
+      "submitter",
+      "auditor",
+      "mode",
+      "unit",
+      "batch",
+      "segment",
+      "source_id",
+      "snapshot",
+      "result_value",
+      "source_refs"
+    ],
+    "semantics": "One measured task per cycle/customer/model or customer parent. Read-only totals never dispatch. Configurations are decomposition references only. Missing or overlapping assignments block activation. Historical reads must not issue new tasks."
+  },
+  "escalations": {
+    "endpoint": "GET /api/dp/v1/features/dp01011/escalations",
+    "recipient": "authorized reviewer",
+    "scope": "current checked draft only, deduplicated by report and recipient"
+  }
+}

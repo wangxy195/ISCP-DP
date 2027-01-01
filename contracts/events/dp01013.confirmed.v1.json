@@ -1,0 +1,99 @@
+{
+  "event_type": "dp01013.confirmed.v1",
+  "feature": "DP-01-013",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-01-011",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "bu",
+      "template_id",
+      "rule_item",
+      "[valid_from,valid_to)"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01013.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable template version",
+    "source_id": "organization, product line and business mode linked to DP-01-008",
+    "report_id": "frozen inheritance paths and affected batches",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-01-011"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-008",
+    "required": [
+      "first",
+      "unit",
+      "batch",
+      "upstream.segments"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ],
+    "simulation": [
+      "bu",
+      "templates",
+      "rules",
+      "items",
+      "mbg_reviewers"
+    ]
+  },
+  "inheritance": {
+    "endpoint": "GET /api/dp/v1/features/dp01013/inheritance",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id",
+      "effective_on?",
+      "historical?"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "bu",
+      "template_id",
+      "rule_item",
+      "product_line",
+      "mode",
+      "valid_from",
+      "valid_to",
+      "segment",
+      "default_window",
+      "bu_window",
+      "category_window",
+      "override_ref",
+      "result_value",
+      "trail",
+      "requires_mbg",
+      "unit",
+      "batch",
+      "source_id",
+      "snapshot"
+    ],
+    "effective_on": "Inclusive start, exclusive end. One row per active business key with source_refs listing all equivalent contributing references. Omit the date to retrieve individual source intervals.",
+    "semantics": "Category, BU, then common template. Only unconfigured values inherit. Disable and clear are distinct terminal states. PCG activation and retirement require explicit MBG review."
+  }
+}

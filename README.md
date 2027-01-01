@@ -1,0 +1,46 @@
+# ISCP · Demand Planning
+
+联想供应链计划平台的需求计划子项目。当前已有可运行的前后端、本地 PostgreSQL 迁移及自动化测试。演练使用合成数据和模拟身份，正式验收状态见[开发台账](docs/DP_开发任务台账_V1.0.xlsx)。
+
+**[整体功能架构](docs/architecture/README.md)** · **[120 项 PRD 索引](docs/prd/README.md)** · [PRD 模板](docs/templates/PRD.md) · [V1.7 评审工作簿](docs/ISCP_DP_功能架构清单_V1.7_自研评审稿_20261231.xlsx)
+
+## 从哪里看代码
+
+| 内容 | 入口 | DP-10-005 示例 |
+|---|---|---|
+| Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/modules/sales.ts) | [计划主数据校验页面](frontend/src/modules/masterQuality.ts) |
+| Python、FastAPI、Pydantic | [服务入口](backend/app/main.py) · [接口及流程](backend/app/modules/sales.py) · [后台任务](backend/app/worker.py) | [覆盖率和工单规则](backend/app/modules/master_quality.py) |
+| PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
+| 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
+
+在已配置依赖的本机上，从本项目根目录执行 `DP_PREVIEW=1 DP_SMOKE=1 bash scripts/verify-db.sh`。出现 DP preview 提示后打开 [计划主数据校验](http://127.0.0.1:15173/#quality)。按 Ctrl+C 停止。前端使用 15173 端口，后端使用 18080 端口。
+
+[验证脚本](scripts/verify-db.sh) 每次创建独立的 PostgreSQL 临时实例，目录为 `/private/tmp/iscpdp.XXXXXXXX/data`，使用本机 Unix 套接字和端口号 15432。演示数据在 `dp_test` 库的 `dp` 模式中。脚本退出时停止实例，下一次运行会新建实例。项目目录保留迁移和示例脚本。
+
+## 目录约定
+
+| 位置 | 用途 |
+|---|---|
+| [docs/architecture](docs/architecture/) | 功能全景、架构边界，重要技术决策放在 decisions |
+| [docs/prd](docs/prd/) | 按一级模块、二级功能、三级编号与名称组织需求 |
+| [frontend](frontend/) | 前端应用、模块、共享组件和前端测试 |
+| [backend](backend/) | 后端业务模块、公共服务、单元及集成测试 |
+| [contracts](contracts/) | API、事件、跨平台数据结构 |
+| [database](database/) | 数据库迁移和可重复加载的示例数据 |
+| [tests](tests/) | 跨应用端到端测试、契约测试与模拟数据 |
+| [infra](infra/) | 本地环境及部署配置 |
+| [scripts](scripts/) | 目录校验与工程工具 |
+| [docs/runbooks](docs/runbooks/) | 部署、运维和故障处理说明 |
+
+## 编制与交付
+
+1. 在索引中点击三级功能编号，直接编辑对应目录的 PRD.md。例如 [DP-01-001 产品层级与配置映射](docs/prd/DP-01_计划模型与配置/计划维度配置/DP-01-001_产品层级与配置映射/PRD.md)。
+2. 同目录可按需增加 assets 存原型与算例，配套导出件放 exports。PRD.md 作为唯一正文，沿用功能编号，版本变化记入修订记录。
+3. 编制状态建议依次为待编制、编制中、待评审、已确认。待确认的业务口径保留在待决策事项中。
+4. 实现时用功能编号关联接口、测试与变更记录。前后端按业务模块组织，多个三级功能可共享实现。
+
+## 校验
+
+在仓库根目录运行 `python3 scripts/catalog.py`。仅使用 Python 标准库，默认只读，核对 Excel、功能目录、PRD 标题编号及索引。
+
+`python3 scripts/catalog.py --init` 可补建缺失的模板并刷新生成的索引。已有 PRD 正文始终保留。若误删已编制的 PRD，请优先从版本历史恢复。工作簿升级时，先核对功能编号和旧目录迁移，再更新脚本中的版本与数量。已存在文档中的架构摘录需按版本人工核对。

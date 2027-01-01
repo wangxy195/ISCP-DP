@@ -1,0 +1,65 @@
+{
+  "event_type": "dp01003.confirmed.v1",
+  "feature": "DP-01-003",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-13-001",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "transaction_line",
+      "channel_id",
+      "day"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01003.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable confirmed channel mapping version",
+    "source_id": "channel master snapshot",
+    "report_id": "frozen attribution evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-13-001"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "paths": {
+    "endpoint": "GET /api/dp/v1/features/dp01003/paths",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "transaction_line",
+      "day",
+      "channel_id",
+      "path",
+      "source_ref",
+      "source_id",
+      "transaction_type",
+      "original_version",
+      "original_line",
+      "original_source"
+    ],
+    "aggregation": "Count only channel_id. Parent nodes in path are navigation labels. Returns use the referenced original version.",
+    "reconciliation": "One row per validated transaction line. Match report_id and result_hash against frozen evidence. Historical reads cannot advance the consumer."
+  }
+}

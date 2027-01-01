@@ -1,0 +1,16 @@
+.imports{overflow-wrap:anywhere}
+.imports h1{font-size:28px}
+.imports h2{margin-top:24px;font-size:18px}
+.imports input,.imports select{padding:10px;border:1px solid #b8c9d8;border-radius:6px;max-width:100%;box-sizing:border-box;background:white;color:#16304d;margin:6px 8px 6px 0}
+.imports .drop,.imports .confirm{padding:18px;background:#eef7f6;border-radius:12px;margin:16px 0}
+.imports .drop input,.imports code{display:block;margin:10px 0}
+.imports .lookup input{width:345px}
+.imports [role=alert]{color:#a33220}
+.imports [role=status],.imports a{color:#08645f}
+.imports .metrics{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin:18px 0}
+.imports .metrics>div{padding:14px;background:#edf3f9;border-radius:8px;font-size:14px}
+.imports .metrics strong{display:block;font-size:21px;margin-top:6px}
+.imports details{margin:10px 0;padding:14px;background:#fff3e9;border-radius:8px;color:#82310f}
+.imports summary{cursor:pointer;font-weight:600}
+.imports pre{white-space:pre-wrap}
+.imports .diff{display:grid;grid-template-columns:55px 1fr;line-height:1.8;border-bottom:1px solid #d9e5ec;padding:10px 0;font-size:14px}

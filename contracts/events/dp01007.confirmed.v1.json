@@ -1,0 +1,88 @@
+{
+  "event_type": "dp01007.confirmed.v1",
+  "feature": "DP-01-007",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-01-011",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "bu",
+      "cycle_id",
+      "stage"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01007.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable DP cycle",
+    "source_id": "S&OP schedule linked to BU calendar",
+    "report_id": "frozen UTC deadlines and raw source evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-01-011"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-012",
+    "required": [
+      "bu",
+      "locations",
+      "periods"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ],
+    "schedule": {
+      "producer": "S&OP simulation",
+      "required": [
+        "upstream",
+        "location",
+        "segments[start,end)"
+      ]
+    }
+  },
+  "cycles": {
+    "endpoint": "GET /api/dp/v1/features/dp01007/cycles",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "bu",
+      "cycle_id",
+      "stage",
+      "zone",
+      "segment",
+      "cutoff_at",
+      "lock_at",
+      "review_at",
+      "shifted_days",
+      "result_value",
+      "source_id",
+      "snapshot"
+    ],
+    "semantics": "UTC cutoff < lock <= review. Buffer is local date difference. Only sales cutoff rolls to next working day."
+  }
+}

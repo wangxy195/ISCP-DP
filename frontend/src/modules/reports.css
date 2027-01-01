@@ -1,0 +1,9 @@
+.reports label{display:inline-flex;align-items:center;gap:8px;margin:6px 16px 6px 0;font-size:14px}
+.reports select,.reports input{background:white;border:1px solid #bccbd8;padding:9px;border-radius:7px;color:#16304d;max-width:50vw}
+.reports .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+.reports .cards div{background:#f1f7f7;color:#416262;border-radius:10px;padding:18px}
+.reports strong{display:block;font-size:26px;color:#08645f;margin-top:6px}
+.reports details{border-top:1px solid #dae3ee;padding:16px 0;overflow:auto}
+.reports summary{cursor:pointer;font-weight:600}
+.reports p{overflow-wrap:anywhere;font-size:14px}
+.reports button{padding:10px 14px}

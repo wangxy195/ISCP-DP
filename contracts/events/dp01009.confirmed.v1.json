@@ -1,0 +1,88 @@
+{
+  "event_type": "dp01009.confirmed.v1",
+  "feature": "DP-01-009",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-13-001",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "post",
+      "data_scope"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01009.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable DP policy version",
+    "source_id": "authorized identity snapshot linked to DP-01-004",
+    "report_id": "frozen handover decisions",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-13-001"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-01-004",
+    "required": [
+      "sold_to",
+      "upstream"
+    ],
+    "scope": [
+      "model",
+      "region",
+      "customer"
+    ]
+  },
+  "policy": {
+    "endpoint": "GET /api/dp/v1/features/dp01009/policy",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "source_ref",
+      "day",
+      "person",
+      "post",
+      "data_scope",
+      "group",
+      "outgoing",
+      "successor",
+      "handover_at",
+      "result_value",
+      "grants",
+      "tasks",
+      "signed_by",
+      "snapshot"
+    ],
+    "semantics": "Apply only listed posts at the simulated business day. Consumers merge events by post, ignoring older generations for that post. The inbox enforces the latest assignment per post. Suspended reviews have no owner. Historical signatures are immutable."
+  },
+  "session": {
+    "endpoint": "GET /api/dp/v1/features/dp01009/inbox",
+    "query": [
+      "scope_id",
+      "region",
+      "post"
+    ],
+    "authorization": "Server resolves the demo actor against current assignments on each request. No historical access."
+  }
+}

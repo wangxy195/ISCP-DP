@@ -1,0 +1,97 @@
+{
+  "event_type": "dp09005.confirmed.v1",
+  "feature": "DP-09-005",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-10-006",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "object_id",
+      "revision",
+      "request_no"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp09005.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "confirmed business audit version",
+    "source_id": "fixed source extract",
+    "report_id": "immutable check and controlled difference references",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-10-006",
+    "release_id": "delivery batch UUID",
+    "digests": "payload digest per destination"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "input": {
+    "producer": "DP-09-001",
+    "required": [
+      "upstream",
+      "day",
+      "cutoff",
+      "actions"
+    ],
+    "scope": [
+      "model",
+      "region"
+    ],
+    "actions": "Successful source actions at or before cutoff. Actor and delegated principal are separate. Reject mismatched values. Failed attempts are excluded."
+  },
+  "delivery": {
+    "request": [
+      "event_id",
+      "version_id",
+      "release_id",
+      "target",
+      "payload_digest"
+    ],
+    "response": [
+      "retry_seq",
+      "receipt",
+      "applied"
+    ],
+    "semantics": "One success per destination and release. Ack receipt is stable. Mismatched digest returns E108. New generations preserve historical evidence. Older generations cannot replace current consumption."
+  },
+  "change-chain": {
+    "path": "GET /api/dp/v1/features/dp09005/change-chain",
+    "fields": [
+      "source_ref",
+      "day",
+      "object_id",
+      "revision",
+      "request_no",
+      "audit_action",
+      "operator",
+      "principal",
+      "change_reason",
+      "occurred_at",
+      "diff_ref",
+      "snapshot",
+      "source_id",
+      "master_snapshot",
+      "cutoff",
+      "rule"
+    ],
+    "values": "Reference only. Authorized records detail resolves before and after values.",
+    "history": "GET /history with version_id and request_no returns the version timeline and separate failed attempts."
+  }
+}

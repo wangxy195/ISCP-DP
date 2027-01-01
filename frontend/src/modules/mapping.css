@@ -1,0 +1,13 @@
+.mapping h1{font-size:28px;margin:14px 0}
+.mapping .meta,.mapping small{color:#486277;font-size:14px}
+.mapping fieldset{min-width:0;padding:22px 0 0;border:0;border-top:1px solid #dce6ed;margin:16px 0}
+.mapping .segments,.mapping .controls,.mapping .edge{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;align-items:center}
+.mapping .segments button{flex:1;text-align:left;min-width:190px;padding:16px;margin:0}
+.mapping small{display:block;margin-top:8px;color:inherit}
+.mapping .controls label{display:grid;gap:6px;flex:1;font-size:14px}
+.mapping input,.mapping select{font:inherit;color:#16304d;background:white;border:1px solid #aec0cd;border-radius:6px;padding:10px;min-width:115px}
+.mapping .slice,.mapping .notice:not(:empty){color:#075d56;background:#e6f6f3;padding:12px;border-radius:8px}
+.mapping .problem{color:#942e18;background:#fff1e8;padding:14px;overflow-wrap:anywhere}
+.mapping .edge{border-bottom:1px solid #dee9f0;padding:8px 0}
+.mapping .edge span{flex:1;overflow-wrap:anywhere}
+.mapping button:disabled{cursor:not-allowed;opacity:.45}

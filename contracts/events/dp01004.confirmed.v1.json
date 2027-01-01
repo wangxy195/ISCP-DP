@@ -1,0 +1,65 @@
+{
+  "event_type": "dp01004.confirmed.v1",
+  "feature": "DP-01-004",
+  "version": 1,
+  "producer": "ISCP-DP local simulation",
+  "consumer": "DP-13-001",
+  "compatibility": "v1 permits optional additions. Required field or semantic changes require a new version.",
+  "scope": {
+    "model": "authorized planning scope",
+    "sales_region": "CN-E demo",
+    "grain": [
+      "sold_to_id",
+      "group_id",
+      "period",
+      "customer_id"
+    ],
+    "generation": "monotonic per planning scope and sales region"
+  },
+  "idempotency": [
+    "event_id",
+    "target"
+  ],
+  "payload": {
+    "type": "dp01004.confirmed.v1",
+    "scope": "model/scope identifier",
+    "region": "sales region",
+    "generation": "integer",
+    "version_id": "immutable customer plan version",
+    "source_id": "customer hierarchy and upstream channel reference",
+    "report_id": "frozen plan evidence",
+    "event_id": "stable event identifier",
+    "result_hash": "sha256 canonical evidence digest",
+    "consumer": "DP-13-001"
+  },
+  "failure_handling": "retry only the failed consumer delivery with the same event id. A stale generation cannot replace a newer generation.",
+  "boundary": "local evidence and simulated delivery only. No external data or message is sent.",
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+  ],
+  "nodes": {
+    "endpoint": "GET /api/dp/v1/features/dp01004/nodes",
+    "query": [
+      "scope_id",
+      "region",
+      "version_id"
+    ],
+    "fields": [
+      "sold_to_id",
+      "group_id",
+      "period",
+      "day",
+      "unit",
+      "source_ref",
+      "channel_id",
+      "customer_id",
+      "quantity"
+    ],
+    "aggregation": "Sum only child quantities in a single unit, scope, period and version. Parent targets are excluded.",
+    "reconciliation": "One node per effective sold-to child per period. Compare report_id and result_hash against frozen evidence. Historical reads cannot advance the consumer."
+  }
+}
