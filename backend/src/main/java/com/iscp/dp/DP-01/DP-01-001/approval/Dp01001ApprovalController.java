@@ -1,6 +1,7 @@
 package com.iscp.dp.dp01.dp01001.approval;
 
 import java.time.*;
+import static com.iscp.dp.workflow.ReviewCalendar.deadline;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -190,24 +191,6 @@ public class Dp01001ApprovalController {
     private void notice(UUID task,String kind,String recipient) {
         db.update("INSERT INTO dp.mapping_notice(task_id,kind,recipient) VALUES(?,?,?) ON CONFLICT DO NOTHING",
             task,kind,recipient);
-    }
-
-    static ZonedDateTime deadline(ZonedDateTime now,int hours) {
-        Duration remaining=Duration.ofHours(hours);
-        while (!remaining.isZero()) {
-            var start=now.with(LocalTime.of(9,0));
-            var end=start.plusHours(8);
-            if (now.getDayOfWeek().getValue()>5 || !now.isBefore(end)) {
-                now=start.plusDays(1);
-                continue;
-            }
-            if (now.isBefore(start)) now=start;
-            var span=Duration.between(now,end);
-            if (span.compareTo(remaining)>0) span=remaining;
-            now=now.plus(span);
-            remaining=remaining.minus(span);
-        }
-        return now;
     }
 
     private Map<String,Object> execute(Review r,String op,Command b,String key) {

@@ -1,8 +1,10 @@
 package com.iscp.dp.dp09.dp09005.businessaudit;
 
+import com.iscp.dp.workflow.PlanningCommandController;
+import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
-import com.iscp.dp.workflow.RecordsController;
+import tools.jackson.databind.node.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -10,9 +12,10 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09005")
-public class Dp09005BusinessAuditController extends RecordsController {
+public class Dp09005BusinessAuditController extends PlanningCommandController {
     public Dp09005BusinessAuditController(JdbcTemplate db) {
-        super(db, "DP-09-005", "audit:", "object_id=PLAN revision=R1 request_no=Q9");
+        super(db, "DP-09-005", "audit:", "object_id=PLAN revision=R1 request_no=Q9",
+            "DP-10-006", "object_id revision request_no before_value after_value request_ref");
     }
 
     private static final String[] FIELDS=("source_ref day object_id revision request_no audit_action operator "+
@@ -20,6 +23,7 @@ public class Dp09005BusinessAuditController extends RecordsController {
 
     @Override
     protected void log(Context c,String action,int status,String reference) {
+        if (action.equals("COMMAND")) return;
         String input=c.region()+"/"+reference;
         String tag;
         try {
@@ -75,5 +79,10 @@ public class Dp09005BusinessAuditController extends RecordsController {
             throw new Denied(403,Map.of("code","E101","rule","R04",
                 "reason","历史日志只读，修改尝试已记录"));
         });
+    }
+
+    @Override
+    protected tools.jackson.databind.JsonNode content(tools.jackson.databind.JsonNode rows) {
+        return selectFields(rows,"source_ref day object_id revision request_no audit_action operator principal change_reason occurred_at diff_ref snapshot source_id master_snapshot cutoff rule");
     }
 }
