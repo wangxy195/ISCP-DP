@@ -1,6 +1,6 @@
 package com.iscp.dp.dp10.dp10005.masterquality;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -11,10 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp10005")
-public class Dp10005MasterQualityController extends PublishedController {
+public class Dp10005MasterQualityController extends CheckController {
     public Dp10005MasterQualityController(JdbcTemplate db) {
         super(db, "DP-10-005", "quality:", "master_version=V08 object_id=PLAN validity=APR",
-            "DP-09-002", "master_version object_id validity expected unique_valid missing");
+            "DP-09-002", "master_version object_id validity expected unique_valid missing",
+            "MD-01", "覆盖率", Dp10005MasterQualityRules::new);
     }
 
     @Override

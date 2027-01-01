@@ -21,9 +21,9 @@ public abstract class EvidenceController extends RegionController {
     public record Context(String scope, String region, String actor, Grant grant) {}
     protected interface Read { Object run(Context c); }
 
-    protected static class Denied extends RuntimeException {
+    public static class Denied extends RuntimeException {
         public final int status;
-        final Object detail;
+        public final Object detail;
         public Denied(int status,Object detail) {
             this.status=status;
             this.detail=detail;

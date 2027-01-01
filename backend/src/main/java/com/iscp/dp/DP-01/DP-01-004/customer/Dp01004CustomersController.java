@@ -2,7 +2,7 @@ package com.iscp.dp.dp01.dp01004.customer;
 
 import java.util.*;
 import tools.jackson.databind.JsonNode;
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import tools.jackson.databind.node.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,10 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01004")
-public class Dp01004CustomersController extends PublishedController {
+public class Dp01004CustomersController extends CheckController {
     public Dp01004CustomersController(JdbcTemplate db) {
         super(db, "DP-01-004", "customer:", "sold_to_id group_id period",
-            "DP-13-001", "sold_to_id group_key period group_id child_a child_b group_target unit");
+            "DP-13-001", "sold_to_id group_key period group_id child_a child_b group_target unit",
+            "CU-01", "集团量", Dp01004CustomersRules::new);
     }
 
     @Override

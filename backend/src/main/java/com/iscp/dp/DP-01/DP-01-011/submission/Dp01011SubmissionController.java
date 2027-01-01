@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01011.submission;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import tools.jackson.databind.node.*;
 import tools.jackson.databind.JsonNode;
 import java.util.*;
@@ -11,10 +11,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01011")
-public class Dp01011SubmissionController extends PublishedController {
+public class Dp01011SubmissionController extends CheckController {
     public Dp01011SubmissionController(JdbcTemplate db) {
         super(db, "DP-01-011", "submission:", "cycle_id=2027-04 level_id=MODEL responsibility=E1",
-            "DP-13-001", "cycle_id level_id responsibility plan_level submit_level child_count submitter auditor mode");
+            "DP-13-001", "cycle_id level_id responsibility plan_level submit_level child_count submitter auditor mode",
+            "FLOW-01", "任务数", Dp01011SubmissionRules::new);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01009.handover;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import tools.jackson.databind.node.*;
 import tools.jackson.databind.JsonNode;
 import java.util.*;
@@ -11,10 +11,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01009")
-public class Dp01009HandoverController extends PublishedController {
+public class Dp01009HandoverController extends CheckController {
     public Dp01009HandoverController(JdbcTemplate db) {
         super(db, "DP-01-009", "handover:", "post=PLAN",
-            "DP-13-001", "person post data_scope outgoing successor handover_at");
+            "DP-13-001", "person post data_scope outgoing successor handover_at",
+            "IAM-01", "当前主责", Dp01009HandoverRules::new);
     }
 
     @Override

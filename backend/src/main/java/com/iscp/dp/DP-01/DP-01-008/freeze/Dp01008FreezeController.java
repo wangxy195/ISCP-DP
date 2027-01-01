@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01008.freeze;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -12,10 +12,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01008")
-public class Dp01008FreezeController extends PublishedController {
+public class Dp01008FreezeController extends CheckController {
     public Dp01008FreezeController(JdbcTemplate db) {
         super(db, "DP-01-008", "freeze:", "version_type=工作版 bucket=B03 role=销售",
-            "DP-05-004", "version_type bucket role ordinal frozen applicant object_id quantity expires_at");
+            "DP-05-004", "version_type bucket role ordinal frozen applicant object_id quantity expires_at",
+            "WIN-01", "编辑权", Dp01008FreezeRules::new);
     }
 
     @Override

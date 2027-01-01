@@ -1,6 +1,6 @@
 package com.iscp.dp.dp09.dp09001.comparison;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -11,10 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09001")
-public class Dp09001ComparisonController extends PublishedController {
+public class Dp09001ComparisonController extends CheckController {
     public Dp09001ComparisonController(JdbcTemplate db) {
         super(db, "DP-09-001", "comparison:", "parent_version=V01 range_id=EAST leaf_key=K01",
-            "DP-07-001", "parent_version range_id leaf_key base_qty derived_qty relation");
+            "DP-07-001", "parent_version range_id leaf_key base_qty derived_qty relation",
+            "BASE-01", "版本差", Dp09001ComparisonRules::new);
     }
 
     @Override

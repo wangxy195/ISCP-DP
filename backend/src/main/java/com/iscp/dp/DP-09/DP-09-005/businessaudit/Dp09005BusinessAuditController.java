@@ -1,6 +1,6 @@
 package com.iscp.dp.dp09.dp09005.businessaudit;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -12,10 +12,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09005")
-public class Dp09005BusinessAuditController extends PublishedController {
+public class Dp09005BusinessAuditController extends CheckController {
     public Dp09005BusinessAuditController(JdbcTemplate db) {
         super(db, "DP-09-005", "audit:", "object_id=PLAN revision=R1 request_no=Q9",
-            "DP-10-006", "object_id revision request_no before_value after_value request_ref");
+            "DP-10-006", "object_id revision request_no before_value after_value request_ref",
+            "LOG-01", "审计差量", Dp09005BusinessAuditRules::new);
     }
 
     private static final String[] FIELDS=("source_ref day object_id revision request_no audit_action operator "+

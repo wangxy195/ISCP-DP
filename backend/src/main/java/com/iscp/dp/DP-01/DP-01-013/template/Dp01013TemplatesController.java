@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01013.template;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -11,10 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01013")
-public class Dp01013TemplatesController extends PublishedController {
+public class Dp01013TemplatesController extends CheckController {
     public Dp01013TemplatesController(JdbcTemplate db) {
         super(db, "DP-01-013", "template:", "bu=MBG template_id=STANDARD rule_item=WINDOW",
-            "DP-01-011", "bu template_id rule_item default_window bu_window category_window valid_from valid_to");
+            "DP-01-011", "bu template_id rule_item default_window bu_window category_window valid_from valid_to",
+            "TPL-01", "生效窗", Dp01013TemplatesRules::new);
     }
 
     @Override

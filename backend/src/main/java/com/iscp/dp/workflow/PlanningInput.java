@@ -54,13 +54,15 @@ final class PlanningInput {
                     Set.of("quantity","units_per_box","ordinal","frozen","days_a","days_b","week_qty").contains(field))));
                 String text=value.asString().strip();
                 int max=Set.of("","channel:","customer:","demand:").contains(prefix)?128:64;
+                if (prefix.equals("customer:") && Set.of("source_ref","sold_to_id","group_key","period").contains(field)) max=64;
+                if (prefix.equals("channel:") && Set.of("source_ref","transaction_line","channel_key","day_key").contains(field)) max=64;
                 if (prefix.equals("demand:") && Set.of("source_ref","origin","demand_type","unit","parent_ref").contains(field))
                     max=64;
                 if (prefix.isEmpty() && Set.of("channel","dc").contains(field)) {
                     max=64;
                     valid(!text.isEmpty());
                 }
-                valid(text.length()<=max);
+                valid(text.codePointCount(0,text.length())<=max);
                 line.put(field,text);
             }
         }

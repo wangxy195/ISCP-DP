@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01007.cycle;
 
-import com.iscp.dp.workflow.PublishedController;
+import com.iscp.dp.workflow.CheckController;
 import tools.jackson.databind.node.*;
 import tools.jackson.databind.JsonNode;
 import java.util.*;
@@ -11,10 +11,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01007")
-public class Dp01007CycleController extends PublishedController {
+public class Dp01007CycleController extends CheckController {
     public Dp01007CycleController(JdbcTemplate db) {
         super(db, "DP-01-007", "cycle:", "bu=MBG cycle_id=2027-04 stage=销售申报",
-            "DP-01-011", "bu cycle_id stage cutoff lock review");
+            "DP-01-011", "bu cycle_id stage cutoff lock review",
+            "SOP-01", "缓冲天数", Dp01007CycleRules::new);
     }
 
     @Override
