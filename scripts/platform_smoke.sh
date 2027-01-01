@@ -15,6 +15,13 @@ bash scripts/database.sh
 if [[ -x .runtime/jdk/Contents/Home/bin/java ]]; then export JAVA_HOME="$PWD/.runtime/jdk/Contents/Home"; fi
 DP_DB_PASSWORD="$(cat "$DP_SOCKET/dp_runtime.local")" "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar backend/target/dp-0.2.0.jar --server.port=18084 --dp.rules.port=18085 --spring.datasource.url=jdbc:postgresql://127.0.0.1:15433/dp_dev &
 pids+=($!)
+# The resolution suite must run with the compatibility server offline.
+for i in {1..60}; do
+ curl -sf "$DP_JAVA_URL/api/dp/v1/health" >/dev/null && break
+ sleep .5
+done
+(cd backend && PYTHONPATH=. .venv/bin/python tests/t11_resolve.py)
+if [[ "${1:-}" == t11 ]]; then exit 0; fi
 (cd backend && exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18085) &
 pids+=($!)
 (cd backend && exec .venv/bin/python -m app.worker) &

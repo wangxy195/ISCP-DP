@@ -11,7 +11,11 @@ from uuid import uuid4
 import httpx
 import psycopg
 
-from app.main import app
+def client():
+    if os.getenv('DP_TEST_CLUSTER'):
+        return httpx.AsyncClient(base_url='http://127.0.0.1:18084/api/dp/v1/',timeout=60)
+    from app.main import app
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test/api/dp/v1/')
 
 
 def dp05_children(parent, quantity, weights):
@@ -33,7 +37,7 @@ def dp05_children(parent, quantity, weights):
 async def run(db):
     assert db.execute('show cluster_name').fetchone()[0]=='iscp_dp_local'
     scope = 'MBG-DEMO'
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test/api/dp/v1/') as api:
+    async with client() as api:
         async def resolve(rows,version='V08',batch=None,expect=200,rid=None,model=scope,actor='editor'):
             key = str(rid or uuid4())
             r = await api.post('resolve',json=dict(scope_code=model,version_code=version,batch=batch,rows=rows),
@@ -105,6 +109,16 @@ async def run(db):
               (perf_counter()-start))
 
 
-assert os.environ['DP_DATABASE']=='dp_test'
-with psycopg.connect(host=os.environ['DP_SOCKET'],port=15432,dbname='dp_test',user='dp_migrate') as db:
-    asyncio.run(run(db))
+if os.getenv('DP_TEST_CLUSTER'):
+    assert os.environ['DP_SOCKET']==os.environ['DP_TEST_CLUSTER']
+    assert os.environ['DP_SOCKET'].startswith('/private/tmp/iscpdp-test.')
+    with psycopg.connect(host=os.environ['DP_SOCKET'],port=15433,dbname='dp_dev',user='dp_admin') as db:
+        db.execute("INSERT INTO dp.scope VALUES ('T-DEMO','MBG','P04') ON CONFLICT DO NOTHING")
+        db.execute("""INSERT INTO dp.grant_scope(actor,tenant,bu,model,role,full_scope)
+                      VALUES ('partial','T-DEMO','MBG','P04','editor',false) ON CONFLICT DO NOTHING""")
+        db.commit()
+        asyncio.run(run(db))
+else:
+    assert os.environ['DP_DATABASE']=='dp_test'
+    with psycopg.connect(host=os.environ['DP_SOCKET'],port=15432,dbname='dp_test',user='dp_migrate') as db:
+        asyncio.run(run(db))
