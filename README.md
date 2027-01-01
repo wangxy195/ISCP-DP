@@ -9,10 +9,12 @@
 | 内容 | 入口 | DP-10-005 示例 |
 |---|---|---|
 | Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/features/workflow/PlanningWorkspace.ts) | [计划主数据校验页面](frontend/src/features/DP-10/DP-10-005/masterquality/Dp10005MasterQuality.ts) |
-| Java 25、Spring Boot | [后端主工程](backend/src/main/java/com/iscp/dp/) | [区域权限](backend/src/main/java/com/iscp/dp/DP-10/DP-10-005/masterquality/Dp10005MasterQualityController.java) |
-| Python 兼容规则服务 | [服务入口](backend/app/main.py) · [接口及流程](backend/app/modules/sales.py) · [后台任务](backend/app/worker.py) | [覆盖率和工单规则](backend/app/modules/master_quality.py) |
+| Java 25、Spring Boot | [后端主工程](backend/src/main/java/com/iscp/dp/) | [主数据校验接口](backend/src/main/java/com/iscp/dp/DP-10/DP-10-005/masterquality/Dp10005MasterQualityController.java) |
+| Java 领域规则与后台核验 | [公共流程](backend/src/main/java/com/iscp/dp/workflow/) | [覆盖率和工单规则](backend/src/main/java/com/iscp/dp/DP-10/DP-10-005/masterquality/Dp10005MasterQualityRules.java) |
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
+
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 14 个功能。
 
 ## 启动本地工作台
 
@@ -25,10 +27,10 @@ backend/.venv/bin/python -m pip install -r backend/requirements.lock
 bash scripts/workbench.sh
 ```
 
-打开[需求计划工作台](http://127.0.0.1:15173/#/products)。Vue 前端使用 15173，Java 主应用使用 18080，Python 兼容规则服务使用 18081。停止应用时按 Ctrl+C，数据库独立保留。详见[后端迁移范围](backend/README.md)、[前端目录](frontend/README.md)、[PostgreSQL 与 DBeaver](database/README.md)及[数据字典](database/DATA_DICTIONARY.md)。
+打开[需求计划工作台](http://127.0.0.1:15173/#/products)。Vue 前端使用 15173，Java 主应用使用 18080。Python 用于数据库迁移和测试，业务运行期间只需要 Vue、Java 与 PostgreSQL。停止应用时按 Ctrl+C，数据库独立保留。详见[后端迁移范围](backend/README.md)、[前端目录](frontend/README.md)、[PostgreSQL 与 DBeaver](database/README.md)及[数据字典](database/DATA_DICTIONARY.md)。
 
-- `bash scripts/check.sh` 运行原有契约、单元测试、前端构建和隔离数据库验收。
-- `bash scripts/platform_smoke.sh` 在 Java 构建后运行独立的 Chrome 端到端测试，覆盖关系表及兼容服务。需要本机 Chrome。
+- `bash scripts/check.sh` 核对功能目录与客户端，运行 Java 构建和测试、Python 历史对照、前端构建及基线数据库验收。
+- `bash scripts/platform_smoke.sh` 在 Java 构建后运行独立的 Chrome 端到端测试，覆盖独立 PostgreSQL、Spring 业务服务与 Vue 页面。需要本机 Chrome。
 - `python3 scripts/platform_check.py` 对已运行的本机工作台进行集成测试，会新增一笔演示审批及对应审计记录。
 
 GitHub 版本仅包含工程代码、合成样例及工程文档。以下 PRD、评审及台账链接需要本地企业文档目录。

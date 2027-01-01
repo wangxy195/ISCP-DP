@@ -2,10 +2,7 @@
 import json,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root/'backend'))
-from app.main import app
-
-schema=app.openapi()
+schema=json.loads((root/'contracts/demo.openapi.json').read_text())
 path=next(k for k,v in schema['paths'].items() if v.get('post',{}).get('operationId','').startswith('reviews_'))
 ref=schema['paths'][path]['post']['requestBody']['content']['application/json']['schema']['$ref']
 fields=schema['components']['schemas'][ref.split('/')[-1]]['properties']
@@ -21,9 +18,8 @@ export function review(actor:string, action:Action, model:string, row?:{id:strin
   })
 }
 """.replace('ACTIONS',actions).replace('ENDPOINT',json.dumps(path))
-for file,data in [('contracts/demo.openapi.json',json.dumps(schema,indent=2,ensure_ascii=False)+'\n'),('frontend/src/app/api.ts',ts)]:
-    dest=root/file
-    if '--check' in sys.argv:
-        assert dest.read_text()==data,'stale contract '+file
-    else:
-        dest.write_text(data)
+dest=root/'frontend/src/app/api.ts'
+if '--check' in sys.argv:
+    assert dest.read_text()==ts,'stale client '+str(dest)
+else:
+    dest.write_text(ts)

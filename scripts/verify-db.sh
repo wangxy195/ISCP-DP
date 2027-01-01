@@ -40,20 +40,20 @@ INSERT INTO dp.grant_scope SELECT actor,'T-DEMO','MBG','MBG-DEMO',role FROM
 (VALUES ('editor','editor'),('editor','reviewer'),('reviewer','reviewer'),('publisher','publisher'),('auditor','auditor')) r(actor,role);
 SQL
 export DP_ENV=demo DP_DATABASE=dp_test
-PYTHONPATH=. .venv/bin/python tests/flow_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/flow_check.py
 test "$(sql dp_test -c "SELECT count(*) FROM dp.audit WHERE result='403'")" = 2
 sql dp_test -U dp_migrate -f ../scripts/t06-seed.sql
-PYTHONPATH=. .venv/bin/python tests/t06_read.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t06_read.py
 sed "s/'V09'/'T07-TEST'/" ../scripts/t07-seed.sql | sql dp_test -U dp_migrate
-PYTHONPATH=. .venv/bin/python tests/t07_write.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t07_write.py
 sed "s/'V09'/'T08-TEST'/" ../scripts/t07-seed.sql | sql dp_test -U dp_migrate
-PYTHONPATH=. .venv/bin/python tests/t08_import.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t08_import.py
 sql dp_test -U dp_migrate -f ../scripts/t07-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/t09-seed.sql
-PYTHONPATH=. .venv/bin/python tests/t09_review.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t09_review.py
 sql dp_test -U dp_migrate -f ../scripts/t10-seed.sql
-PYTHONPATH=. .venv/bin/python tests/t10_reports.py
-PYTHONPATH=. .venv/bin/python tests/t11_resolve.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t10_reports.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/t11_resolve.py
 sql dp_test -U dp_migrate -f ../scripts/sales-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/channel-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/customer-seed.sql
@@ -61,77 +61,77 @@ sql dp_test -U dp_migrate -f ../scripts/demand-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/handover-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/calendar-seed.sql
 if [[ "${DP_CALENDAR_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/calendar_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/calendar_load.py
  exit 0
 fi
 sql dp_test -U dp_migrate -f ../scripts/cycle-seed.sql
 if [[ "${DP_CYCLE_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/cycle_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/cycle_load.py
  exit 0
 fi
 sql dp_test -U dp_migrate -f ../scripts/freeze-seed.sql
 if [[ "${DP_FREEZE_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/freeze_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/freeze_load.py
  exit 0
 fi
 sql dp_test -U dp_migrate -f ../scripts/template-seed.sql
 if [[ "${DP_TEMPLATE_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/template_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/template_load.py
  exit 0
 fi
 sql dp_test -U dp_migrate -f ../scripts/submission-seed.sql
 if [[ "${DP_SUBMISSION_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/submission_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/submission_load.py
  exit 0
 fi
 sql dp_test -U dp_migrate -f ../scripts/comparison-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/audit-seed.sql
 sql dp_test -U dp_migrate -f ../scripts/quality-seed.sql
 if [[ "${DP_QUALITY_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/quality_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/quality_load.py
  exit 0
 fi
 if [[ "${DP_AUDIT_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/audit_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/audit_load.py
  exit 0
 fi
 if [[ "${DP_COMPARISON_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/comparison_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/comparison_load.py
  exit 0
 fi
 if [[ "${DP_HANDOVER_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/handover_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/handover_load.py
  exit 0
 fi
 if [[ "${DP_DEMAND_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/demand_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/demand_load.py
  exit 0
 fi
 if [[ "${DP_CUSTOMER_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/customer_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/customer_load.py
  exit 0
 fi
 if [[ "${DP_CHANNEL_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/channel_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/channel_load.py
  exit 0
 fi
 if [[ "${DP_SALES_LOAD:-}" == 1 ]]; then
- PYTHONPATH=. .venv/bin/python tests/sales_load.py
+ PYTHONPATH=tests/legacy .venv/bin/python tests/sales_load.py
  exit 0
 fi
-PYTHONPATH=. .venv/bin/python tests/sales_check.py
-PYTHONPATH=. .venv/bin/python tests/channel_check.py
-PYTHONPATH=. .venv/bin/python tests/customer_check.py
-PYTHONPATH=. .venv/bin/python tests/demand_check.py
-PYTHONPATH=. .venv/bin/python tests/handover_check.py
-PYTHONPATH=. .venv/bin/python tests/calendar_check.py
-PYTHONPATH=. .venv/bin/python tests/cycle_check.py
-PYTHONPATH=. .venv/bin/python tests/freeze_check.py
-PYTHONPATH=. .venv/bin/python tests/template_check.py
-PYTHONPATH=. .venv/bin/python tests/submission_check.py
-PYTHONPATH=. .venv/bin/python tests/comparison_check.py
-PYTHONPATH=. .venv/bin/python tests/audit_check.py
-PYTHONPATH=. .venv/bin/python tests/quality_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/sales_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/channel_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/customer_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/demand_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/handover_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/calendar_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/cycle_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/freeze_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/template_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/submission_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/comparison_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/audit_check.py
+PYTHONPATH=tests/legacy .venv/bin/python tests/quality_check.py
 if [[ "${DP_SMOKE:-0}" == 1 ]]; then .venv/bin/python ../scripts/smoke.py; fi
 if [[ -n "${DP_G1_EVIDENCE:-}" ]]; then
  sql dp_test -c "COPY (SELECT model,actor,action,result,request_id,at_time FROM dp.audit

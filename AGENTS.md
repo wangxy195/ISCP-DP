@@ -15,3 +15,4 @@
 ## 功能目录
 - 前端 frontend/src/features 和 Java 主源码 com/iscp/dp 下统一用 DP-XX/DP-XX-XXX/模块名，模块名为小写英文，文件以 DpXXXXX 开头。跨功能流程及基础设施保留公共目录。
 - 例如 DP-01/DP-01-001/product/Dp01001ProductController.java 的包名为 com.iscp.dp.dp01.dp01001.product。Java 包名不支持连字符，IDE 若按路径推断包名会提示不匹配。以 Maven 清洁构建和 python3 scripts/check_layout.py 核对。
+- S01、S02 的业务接口、领域规则和后台调度统一在 Java 主工程开发。backend/tests/legacy 只用于历史对照。修改业务规则后运行 Java 测试和相关平台回归，使用 scripts/platform_smoke.sh 验证独立运行。

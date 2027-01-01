@@ -5,7 +5,7 @@ from uuid import uuid4
 import psycopg
 from psycopg.types.json import Jsonb
 root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root/'backend'))
+sys.path.insert(0,str(root/'backend/tests/legacy'))
 from app.modules import sales
 
 with psycopg.connect(host=str(root/'.runtime/postgres'),port=15432,user='dp_runtime',dbname='dp_dev') as db:
