@@ -7,10 +7,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-final class Dp01001MappingRules {
-    static class Rejection extends RuntimeException {
-        final Map<String,Object> detail=new LinkedHashMap<>();
-        final int status;
+public final class Dp01001MappingRules {
+    public static class Rejection extends RuntimeException {
+        public final Map<String,Object> detail=new LinkedHashMap<>();
+        public final int status;
         Rejection(String code,Object... fields) {
             status=switch(code) {
                 case "E107","E109","E110" -> 409;
@@ -64,7 +64,7 @@ final class Dp01001MappingRules {
         }
     }
 
-    static void validate(ArrayNode links,JsonNode skus) {
+    public static void validate(ArrayNode links,JsonNode skus) {
         var edges=new ArrayList<Edge>();
         var days=new TreeSet<String>();
         for (var item:links) {

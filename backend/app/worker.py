@@ -3,7 +3,6 @@ import signal
 from app.modules.sales import process_sale
 import os
 import logging
-from app.modules.imports import process_one
 import sys
 import threading
 from app.shared.flow import claim, acknowledge
@@ -16,7 +15,6 @@ def main():
     while not stopped.wait(0.5):
         if os.getenv('DP_ENV')=='demo' and os.getenv('DP_SOCKET'):
             try:
-                process_one()
                 process_sale()
             except Exception as exc:
                 logging.error("DP background task interrupted (%s)",type(exc).__name__)
