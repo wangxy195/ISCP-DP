@@ -1,21 +1,20 @@
-import {qualityDemo,qualityProof,qualityInputs,percent,type QualityProof} from '../governance/MasterQuality'
-import {auditDemo,auditProof,auditInputs,auditChain,type AuditProof,type AuditHistory} from '../governance/BusinessAudit'
-import {comparisonDemo,comparisonInputs,comparisonProof,selectLeaf,type ComparisonProof,type ComparisonConfig} from '../governance/Comparison'
-import {submissionDemo,submissionInputs,submissionProof,type SubmissionProof} from '../planning/Submission'
-import {templateDemo,templateInputs,templateProof,type TemplateProof} from '../planning/Templates'
-import {freezeDemo,freezeInputs,freezeProof,forecastPanel,type FreezeProof} from '../planning/Freeze'
-import {cycleDemo,cycleInputs,cycleProof,cycleTime,entryLabels,declarationPanel,type CycleProof} from '../planning/Cycle'
-import {calendarDemo,calendarInputs,calendarProof,slices,type CalendarProof} from '../planning/Calendar'
-import {handoverDemo,handoverInputs,handoverProof,type HandoverProof} from '../planning/Handover'
-import {demandDemo,demandInputs,demandProof,type DemandProof} from '../planning/Demand'
-import {customerDemo,customerInputs,customerProof,type CustomerProof} from '../planning/Customers'
+import {channelDemo,type ChannelProof} from '../DP-01/DP-01-003/channel/Dp01003Channels'
+import {saleDemo} from '../DP-01/DP-01-002/salesregion/Dp01002Sales'
+import {qualityDemo,qualityProof,qualityInputs,percent,type QualityProof} from '../DP-10/DP-10-005/masterquality/Dp10005MasterQuality'
+import {auditDemo,auditProof,auditInputs,auditChain,type AuditProof,type AuditHistory} from '../DP-09/DP-09-005/businessaudit/Dp09005BusinessAudit'
+import {comparisonDemo,comparisonInputs,comparisonProof,selectLeaf,type ComparisonProof,type ComparisonConfig} from '../DP-09/DP-09-001/comparison/Dp09001Comparison'
+import {submissionDemo,submissionInputs,submissionProof,type SubmissionProof} from '../DP-01/DP-01-011/submission/Dp01011Submission'
+import {templateDemo,templateInputs,templateProof,type TemplateProof} from '../DP-01/DP-01-013/template/Dp01013Templates'
+import {freezeDemo,freezeInputs,freezeProof,forecastPanel,type FreezeProof} from '../DP-01/DP-01-008/freeze/Dp01008Freeze'
+import {cycleDemo,cycleInputs,cycleProof,cycleTime,entryLabels,declarationPanel,type CycleProof} from '../DP-01/DP-01-007/cycle/Dp01007Cycle'
+import {calendarDemo,calendarInputs,calendarProof,slices,type CalendarProof} from '../DP-01/DP-01-012/calendar/Dp01012Calendar'
+import {handoverDemo,handoverInputs,handoverProof,type HandoverProof} from '../DP-01/DP-01-009/handover/Dp01009Handover'
+import {demandDemo,demandInputs,demandProof,type DemandProof} from '../DP-01/DP-01-005/demand/Dp01005Demand'
+import {customerDemo,customerInputs,customerProof,type CustomerProof} from '../DP-01/DP-01-004/customer/Dp01004Customers'
 import {defineComponent,h,onMounted,onUnmounted,ref,type VNodeChild} from 'vue'
 import './PlanningWorkspace.css'
 
 type Line=Record<string,string>
-type ChannelProof={transaction_line:string;transaction_type:string;ticket_id:string;store_id:string;channel_id:string;
- source_id:string;upstream:string;basis:string;original_version?:string;original_line?:string;original_source?:string;
- matches?:string[][];source_hash:string}
 type Row=QualityProof&AuditProof&ComparisonProof&SubmissionProof&TemplateProof&FreezeProof&CycleProof&CalendarProof&HandoverProof&DemandProof&CustomerProof&ChannelProof&{country:string;row:number;sku:string;region:string;day:string;first:string;last:string;source_ref:string;result_value:string;rule:string;
  code:string;field:string;reason:string;dc:string;channel:string;product_version:string;snapshot:string;previous?:string;
  raw:Line;path?:string[]|{family:string;model_code:string;mtm:string};permit?:{start:string;end:string;allow:boolean;sku:string}}
@@ -33,8 +32,6 @@ const state:Record<string,string>={DRAFT:'草稿',CHECKING:'核验中',READY:'�
  acked:'已完成',failed:'通知失败',pending:'待接收'}
 const labels:Record<string,string>={editor:'计划管理员',reviewer:'计划负责人 A',reviewer2:'计划负责人 B',publisher:'交付岗',auditor:'受限审计岗'}
 const tabs=['查询明细','输入参数','批次预检','复核确认','追溯交付','有效性校验','配置差异','配置生效']
-const saleDemo:Line={source_ref:'S01',business_date:'2027-04-01',country_code:'CN',region_code:'CN-E',sku_code:'K01',day_key:'DEMO4',sales_region:'CN-E',launch_date:'2027-04-10',
- demand_date:'2027-04-11',channel:'DIRECT',dc:'DC-CN'}
 const errors:Record<string,string>={E101:'当前身份无操作权限',E102:'请补齐业务键或原因',E103:'同键冲突',E104:'依据缺失，请核对产品或上市波次',
  E105:'来源已失效，需重新核验',E106:'任务或状态已变化，请刷新',E107:'修订已变化，输入已保留，请刷新后核对差异',E108:'请求键已被使用',E109:'日期或期间不合法'}
 const value=(e:Event)=>(e.target as HTMLInputElement).value
@@ -42,9 +39,7 @@ const time=(x:string)=>new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shangh
 const table=(head:string[],rows:VNodeChild[][])=>h('div',{class:'table'},h('table',[
  h('thead',h('tr',head.map(x=>h('th',x)))),h('tbody',rows.map(row=>h('tr',row.map(x=>h('td',[x])))))
 ]))
-const channelDemo:Line={source_ref:'S01',business_date:'2027-04-01',transaction_line:'DEMO1',channel_key:'DEMO2',day_key:'DEMO3',
- store_id:'S01',transaction_type:'线上',channel_id:'EC',original_version:'',original_line:'',ticket_id:''}
-function configuration(kind:'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
+export function configuration(feature:string,kind:'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
  const channel=kind==='channel',customer=kind==='customer',demand=kind==='demand',handover=kind==='handover',calendar=kind==='calendar',cycle=kind==='cycle',freeze=kind==='freeze',templates=kind==='templates',submission=kind==='submission',comparison=kind==='comparison',audit=kind==='audit',quality=kind==='quality'
  const participants={u1:'U1 · 原岗',u2:'U2 · 接任',u3:'U3 · 申请人',u4:'U4 · 独立审批人'}
  const pageLabels=quality?[...tabs.slice(0,5),'异常覆盖','风险变化','处置时效']:audit||comparison?[...tabs.slice(0,5),'发布校验','版本差异','执行跟踪']:tabs
@@ -52,7 +47,6 @@ function configuration(kind:'sales'|'channel'|'customer'|'demand'|'handover'|'ca
  const exceptionKey=quality?'missing_only':audit?'missing_only':comparison?'inherited_only':submission?'overlap_only':templates?'override_only':freeze?'restricted_only':cycle?'late_only':handover?'orphan_only':demand?'unknown_only':customer?'conflicts_only':'unassigned_only'
  const demo=quality?qualityDemo:audit?auditDemo:comparison?comparisonDemo:submission?submissionDemo:templates?templateDemo:freeze?freezeDemo:cycle?cycleDemo:calendar?calendarDemo:handover?handoverDemo:demand?demandDemo:customer?customerDemo:channel?channelDemo:saleDemo
  const dimension=quality?'master_version':audit?'object_id':comparison?'parent_version':submission?'level_id':templates?'template_id':freeze?'version_type':cycle?'bu':calendar?'location':handover?'post':demand?'measure_kind':customer?'group_id':channel?'channel_id':'sku'
- const feature=quality?'DP-10-005':audit?'DP-09-005':comparison?'DP-09-001':submission?'DP-01-011':templates?'DP-01-013':freeze?'DP-01-008':cycle?'DP-01-007':calendar?'DP-01-012':handover?'DP-01-009':demand?'DP-01-005':customer?'DP-01-004':channel?'DP-01-003':'DP-01-002'
  const choices=quality?[['','全部'],['V08','V08']]:audit?[['','全部'],['PLAN','PLAN']]:comparison?[['','全部'],['V01','V01'],['V02','V02']]:submission?[['','全部'],['MODEL','机型'],['CUSTOMER','客户']]:templates?[['','全部'],['STANDARD','常规'],['PCG','PCG 专属']]:freeze?[['','全部'],['工作版','工作版'],['发布版','发布版'],['已确认','已确认']]:cycle?[['','全部'],['MBG','MBG']]:calendar?[['','全部'],['DC-CN','DC-CN'],['DC-SG','DC-SG']]:handover?[['','全部'],['PLAN','PLAN'],...Array.from({length:60},(_,i)=>['PLAN-'+(i+2),'PLAN-'+(i+2)])]:demand?[['','全部'],['总量','总量'],['增量','增量'],['参考','参考'],['订单','订单']]:customer?[['','全部'],['G0','G0'],['G1','G1'],['G2','G2']]:channel?[['','全部'],['EC','电商'],['DS','分销'],['OP','运营商']]:[['','全部'],['K01','K01'],['K02','K02']]
  return defineComponent({
  setup(_,{expose}){
@@ -744,16 +738,3 @@ function configuration(kind:'sales'|'channel'|'customer'|'demand'|'handover'|'ca
  }
 })
 }
-export const Sales=configuration('sales')
-export const Channels=configuration('channel')
-export const Customers=configuration('customer')
-export const Demand=configuration('demand')
-export const Handover=configuration('handover')
-export const Calendar=configuration('calendar')
-export const Cycle=configuration('cycle')
-export const Freeze=configuration('freeze')
-export const Templates=configuration('templates')
-export const Submission=configuration('submission')
-export const Comparison=configuration('comparison')
-export const BusinessAudit=configuration('audit')
-export const MasterQuality=configuration('quality')

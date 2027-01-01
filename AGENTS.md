@@ -11,3 +11,7 @@
 ## 版本管理
 - 每完成一项开发任务，运行相关测试，核对变更范围，独立提交 Git，提交说明包含功能编号或工程主题。推送至 origin/main 并用 git ls-remote 核验提交。远端有分歧时先检查并保留双方工作，禁止强推。
 - 仅提交源码、合成测试样例、迁移、构建与必要工程文档。企业 PRD、台账、验收证据及本机数据留在本地，按路径暂存。
+
+## 功能目录
+- 前端 frontend/src/features 和 Java 主源码 com/iscp/dp 下统一用 DP-XX/DP-XX-XXX/模块名，模块名为小写英文，文件以 DpXXXXX 开头。跨功能流程及基础设施保留公共目录。
+- 例如 DP-01/DP-01-001/product/Dp01001ProductController.java 的包名为 com.iscp.dp.dp01.dp01001.product。Java 包名不支持连字符，IDE 若按路径推断包名会提示不匹配。以 Maven 清洁构建和 python3 scripts/check_layout.py 核对。

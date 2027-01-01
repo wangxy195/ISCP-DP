@@ -8,8 +8,8 @@
 
 | 内容 | 入口 | DP-10-005 示例 |
 |---|---|---|
-| Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/features/workflow/PlanningWorkspace.ts) | [计划主数据校验页面](frontend/src/features/governance/MasterQuality.ts) |
-| Java 25、Spring Boot | [后端主工程](backend/src/main/java/com/iscp/dp/) | [区域权限](backend/src/main/java/com/iscp/dp/access/RegionController.java) |
+| Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/features/workflow/PlanningWorkspace.ts) | [计划主数据校验页面](frontend/src/features/DP-10/DP-10-005/masterquality/Dp10005MasterQuality.ts) |
+| Java 25、Spring Boot | [后端主工程](backend/src/main/java/com/iscp/dp/) | [区域权限](backend/src/main/java/com/iscp/dp/DP-10/DP-10-005/masterquality/Dp10005MasterQualityController.java) |
 | Python 兼容规则服务 | [服务入口](backend/app/main.py) · [接口及流程](backend/app/modules/sales.py) · [后台任务](backend/app/worker.py) | [覆盖率和工单规则](backend/app/modules/master_quality.py) |
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
