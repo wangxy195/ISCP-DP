@@ -1,14 +1,79 @@
 package com.iscp.dp.dp09.dp09005.businessaudit;
 
-import com.iscp.dp.access.RegionController;
+import java.util.*;
+import tools.jackson.databind.JsonNode;
+import com.iscp.dp.access.EvidenceController;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09005")
-public class Dp09005BusinessAuditController extends RegionController {
+public class Dp09005BusinessAuditController extends EvidenceController {
     public Dp09005BusinessAuditController(JdbcTemplate db) {
         super(db, "DP-09-005", "audit:");
+    }
+
+    private static final String[] FIELDS=("source_ref day object_id revision request_no audit_action operator "+
+        "principal change_reason occurred_at diff_ref snapshot source_id master_snapshot cutoff rule").split(" ");
+
+    @Override
+    protected void log(Context c,String action,int status,String reference) {
+        String input=c.region()+"/"+reference;
+        String tag;
+        try {
+            tag=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+        db.update("INSERT INTO dp.audit(request_id,actor,model,action,result) VALUES(?,?,?,?,?)",
+            UUID.randomUUID(),c.actor(),c.scope(),feature+"."+action+"."+tag,Integer.toString(status));
+    }
+
+    @Override
+    protected Object timeline(List<JsonNode> actions,UUID version,String report,String requestNo) {
+        var changes=new ArrayList<Map<String,Object>>();
+        var chain=new ArrayList<Map<String,Object>>();
+        var attempts=new ArrayList<Map<String,Object>>();
+        var output=Map.of("changes",changes,"timeline",chain,"attempts",attempts);
+        if (report==null) return output;
+        JsonNode data=evidence(version,report);
+        for (JsonNode row:data.path("rows")) {
+            if (!row.path("code").asString().isEmpty()) continue;
+            if (!requestNo.isEmpty() && !requestNo.equals(row.path("request_no").asString())) continue;
+            var change=new LinkedHashMap<String,Object>();
+            for (String field:FIELDS) change.put(field,row.get(field));
+            changes.add(change);
+        }
+        if (changes.isEmpty()) return output;
+        for (var action:actions) {
+            var result=action.path("result");
+            if (!data.path("rev").equals(result.path("audit_revision"))) continue;
+            var item=new LinkedHashMap<String,Object>();
+            for (String field:List.of("actor","created","op","request_id")) item.put(field,action.get(field));
+            item.put("revision",data.get("rev"));
+            for (String field:List.of("event_id","release_id"))
+                item.put(field,result.has(field)?result.get(field):result.path("event").get(field));
+            item.put("target",result.get("destination"));
+            item.put("receipt",result.get("receipt"));
+            var status=result.has("status")?result.path("status"):result.path("state");
+            item.put("status",status.isMissingNode()?null:status);
+            if ("failed".equals(status.asString(""))) attempts.add(item);
+            else if (!(result.hasNonNull("receipt") && result.path("applied").isBoolean() && !result.path("applied").asBoolean())) chain.add(item);
+        }
+        return output;
+    }
+
+    @RequestMapping(value="/history",method={RequestMethod.POST,RequestMethod.PUT,
+        RequestMethod.DELETE,RequestMethod.PATCH})
+    public ResponseEntity<?> denyEdit(@RequestParam("scope_id") String scope,@RequestParam String region,
+            @RequestHeader(value="X-Demo-Actor",required=false) String actor,
+            jakarta.servlet.http.HttpServletRequest request) {
+        return read(scope,region,actor,request.getMethod()+".deny_history_edit","",c -> {
+            throw new Denied(403,Map.of("code","E101","rule","R04",
+                "reason","历史日志只读，修改尝试已记录"));
+        });
     }
 }
