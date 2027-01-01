@@ -1,0 +1,10 @@
+{
+  "feature": "DP-01-003",
+  "rule": "R03",
+  "field": "归属",
+  "value": "电商",
+  "display": "电商",
+  "example": "门店=S01,交易类型=线上,渠道=EC",
+  "invalid": "E102",
+  "boundary": "线上与分销两条同级命中时转人工，不能并记"
+}

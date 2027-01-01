@@ -1,0 +1,10 @@
+{
+  "feature": "DP-01-011",
+  "rule": "R03",
+  "field": "任务数",
+  "value": "1",
+  "display": "1",
+  "example": "计划层=SKU,提报层=机型,下属配置数=3",
+  "invalid": "E102",
+  "boundary": "缺主报人或审核人与提交人相同时禁止激活"
+}

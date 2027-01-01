@@ -33,7 +33,7 @@ async def run(db):
             FROM dp.sale_source s CROSS JOIN dp.product_version v WHERE v.model='TEST-COMPARISON' AND s.id='BASE-02';
         INSERT INTO dp.sale_access SELECT 'TEST-COMPARISON',region,actor,metrics,download,customer_ids FROM dp.sale_access
             WHERE model='MBG-DEMO' AND region='comparison:CN-E'""")
-    assets=next(Path('../docs/prd').glob('**/DP-09-001_*/assets/v02'))
+    assets=Path('../tests/fixtures/DP-09-001')
     def fixture(name):
         with (assets/name).open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))

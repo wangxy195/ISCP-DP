@@ -50,7 +50,7 @@ try:
         sp.run(["node",str(root/"scripts/audit-browser.mjs"),str(chrome)],check=True,timeout=60)
         sp.run(['node',str(root/'scripts/t06-browser.mjs'),str(chrome)],check=True,timeout=50)
         sp.run(['node',str(root/'scripts/t07-browser.mjs'),str(chrome)],check=True,timeout=50)
-        fixtures=next((root/'docs/prd').glob('**/DP-01-001_*/assets/v02'))
+        fixtures=(root/'tests/fixtures/DP-01-001')
         sp.run(['node',str(root/'scripts/t08-browser.mjs'),str(chrome),str(fixtures)],check=True,timeout=50)
         sp.run(['node',str(root/'scripts/t09-browser.mjs'),str(chrome)],check=True,timeout=50)
         sp.run(["node",str(root/"scripts/sales-browser.mjs"),str(chrome)],check=True,timeout=60)

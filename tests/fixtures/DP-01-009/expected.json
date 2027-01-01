@@ -1,0 +1,10 @@
+{
+  "feature": "DP-01-009",
+  "rule": "R03",
+  "field": "当前主责",
+  "value": "U2",
+  "display": "U2",
+  "example": "原岗=U1,接任=U2,切换日=04-01",
+  "invalid": "E102",
+  "boundary": "接任人同时为本人审批人时挂起审批任务并重新分派"
+}

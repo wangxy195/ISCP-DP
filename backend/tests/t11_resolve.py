@@ -49,7 +49,7 @@ async def run(db):
             assert r.status_code==expect,r.text
             return r.json()
 
-        fixture = next(Path('../docs/prd').glob('**/DP-01-001_*/assets/v02/resolve_expected.json'))
+        fixture = Path('../tests/fixtures/DP-01-001/resolve_expected.json')
         for sample in json.loads(fixture.read_text(encoding='utf-8-sig')):
             row = dict(row=1,sku_code=sample['sku_code'],as_of=sample['as_of'])
             r = await resolve([row],sample['version_code'])

@@ -30,7 +30,7 @@ async def run(db):
             WHERE v.model='TEST-SUBMISSION' AND s.id='FLOW-01';
         INSERT INTO dp.sale_access SELECT 'TEST-SUBMISSION',region,actor,metrics,download,customer_ids FROM dp.sale_access
             WHERE model='MBG-DEMO' AND region='submission:CN-E'""")
-    assets=next(Path('../docs/prd').glob('**/DP-01-011_*/assets/v02'))
+    assets=Path('../tests/fixtures/DP-01-011')
     def fixture(name):
         with (assets/name).open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))

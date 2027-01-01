@@ -26,7 +26,7 @@ async def run(db):
         INSERT INTO dp.sale_source SELECT 'R1','REGION',s.region,v.id,s.config,true,s.expires,s.available
             FROM dp.sale_source s CROSS JOIN dp.product_version v WHERE v.model='REGION' AND s.id='WAVE-E1';
         INSERT INTO dp.sale_access SELECT 'REGION',region,actor,metrics,download FROM dp.sale_access WHERE model='MBG-DEMO' AND region='CN-E'""")
-    assets=next(Path('../docs/prd').glob('**/DP-01-002_*/assets/v02'))
+    assets=Path('../tests/fixtures/DP-01-002')
     def fixture(name):
         with (assets/name).open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))

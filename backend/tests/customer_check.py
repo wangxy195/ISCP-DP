@@ -32,7 +32,7 @@ async def run(db):
         cfg['sold_to'][f'L{i:02}']=cfg['sold_to']['001']
         cfg['children'][f'L{i:02}']=[f'A{i}',f'B{i}']
     sql("UPDATE dp.sale_source SET config=%s WHERE id='U1'",(json.dumps(cfg),))
-    assets=next(Path('../docs/prd').glob('**/DP-01-004_*/assets/v02'))
+    assets=Path('../tests/fixtures/DP-01-004')
     def fixture(name):
         with (assets/name).open(encoding='utf-8-sig') as f:
             return list(csv.DictReader(f))

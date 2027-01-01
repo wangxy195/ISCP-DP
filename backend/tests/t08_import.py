@@ -11,7 +11,7 @@ from app.core.local import connect
 
 async def run():
     assert os.environ['DP_DATABASE']=='dp_test'
-    folder=next(Path('../docs/prd').glob('**/DP-01-001_*/assets/v02'))
+    folder=Path('../tests/fixtures/DP-01-001')
     valid=(folder/'mapping_valid.csv').read_bytes()
     bad=(folder/'mapping_overlap.csv').read_bytes()
     scope='MBG-DEMO'

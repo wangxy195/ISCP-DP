@@ -1,0 +1,23 @@
+[
+  {
+    "scope_code": "MBG-DEMO",
+    "version_code": "V08",
+    "sku_code": "K01",
+    "as_of": "2027-03-31",
+    "expected_family": "FA"
+  },
+  {
+    "scope_code": "MBG-DEMO",
+    "version_code": "V08",
+    "sku_code": "K01",
+    "as_of": "2027-04-01",
+    "expected_family": "FB"
+  },
+  {
+    "scope_code": "MBG-DEMO",
+    "version_code": "V07",
+    "sku_code": "K01",
+    "as_of": "2027-04-01",
+    "expected_family": "FA"
+  }
+]

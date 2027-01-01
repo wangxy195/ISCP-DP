@@ -1,0 +1,10 @@
+{
+  "feature": "DP-01-013",
+  "rule": "R03",
+  "field": "生效窗",
+  "value": "2周",
+  "display": "2周",
+  "example": "默认窗=4周,BU覆盖=2周,品类覆盖=空",
+  "invalid": "E102",
+  "boundary": "同层同效期出现两个值则拒绝激活"
+}

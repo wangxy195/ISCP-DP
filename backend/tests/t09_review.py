@@ -77,7 +77,7 @@ async def run():
                     ON v.id=p.version_id WHERE v.model='P04' AND v.version_code='V07' ORDER BY p.sku,p.valid_from""").fetchall(),
                     sql("SELECT facts FROM dp.mapping_policy WHERE model='P04'").fetchone())
             original = history_digest()
-            assets = next(Path('../docs/prd').glob('**/DP-01-001_*/assets/v02'))
+            assets = Path('../tests/fixtures/DP-01-001')
             url = f'versions/{first}/imports'
             for filename in ['mapping_overlap.csv','mapping_valid.csv']:
                 h = {'If-Match':'11','Idempotency-Key':filename}
