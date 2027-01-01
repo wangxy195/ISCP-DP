@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PGHOST="$PWD/.runtime/postgres" PGUSER=dp_admin PGPORT=15432
+unset PGSERVICE PGSERVICEFILE PGOPTIONS PGHOSTADDR PGPASSWORD
+[[ "$(psql -XAt -d dp_dev -c 'show cluster_name')" == iscp_dp_local ]]
+target="restore_check_$$"
+createdb "$target"
+trap 'dropdb "$target"' EXIT
+pg_dump -Fc dp_dev | pg_restore --exit-on-error -d "$target"
+query="select (select count(*) from dp.sale_source),(select count(*) from planning.quality_paths),(select count(*) from dp.product_path),(select count(*) from dp.review)"
+test "$(psql -XAt -d dp_dev -c "$query")" = "$(psql -XAt -d "$target" -c "$query")"
+echo "PASS restore and row counts"

@@ -1,0 +1,33 @@
+# DP 本地开发库
+
+本机 PostgreSQL 17 实例使用 127.0.0.1 的 15432 端口和 dp_dev 数据库。实例目录为项目下的 .runtime/postgres/data。该目录、备份、账号口令和 DBeaver 用户配置不进入 Git。开发数据和测试库分开，业务应用只在本机监听。仅使用合成演示数据。
+
+## 连接与维护
+
+1. 在工程根目录运行 `bash scripts/database.sh`。首次初始化创建独立集群，加载 S01 和 S02 样例，按顺序运行迁移。已有集群只启动和升级。请勿删除 .runtime 目录。
+2. 在 DBeaver 打开已保存的 ISCP-DP Local 连接。用户为 dp_reader，首次连接如提示口令，在终端运行 `pbcopy < .runtime/postgres/dp_reader.local` 后粘贴到本机密码框。不要发送或提交密码。刷新 Schemas 下的 dp 和 planning。
+3. `bash scripts/database.sh backup` 在受限的本机目录生成带时间戳的自定义格式备份。用 `bash scripts/restore_check.sh` 将当前库完整恢复至新建的验证库，对比行数后自动清理该验证库。保留备份的手工恢复应指定新建空库作为 pg_restore 的目标。
+4. 停止应用后用 `bash scripts/database.sh stop` 安全关闭数据库，数据在下次启动后保留。Unix socket 的 trust 仅用于此本机受限目录，TCP 连接使用 SCRAM。正式环境需要独立身份和密钥管理。
+5. `backend/.venv/bin/python scripts/data_dictionary.py` 从系统目录重新生成[字段字典](DATA_DICTIONARY.md)和[外键关系](RELATIONSHIPS.md)。迁移后同时运行 `backend/.venv/bin/python scripts/version_check.py`，覆盖 13 个业务域的版本行及任务回读，测试事务回滚。
+
+## 业务模型
+
+|功能|主要表|
+|---|---|
+|权限和模拟审批|dp.scope、grant_scope、review、audit、delivery|
+|DP-01-001 产品、配置、导入、复核、追溯及解析|dp.product_version、product_path、mapping_*、fact_snapshot、report_*、resolution、plan_receipt|
+|DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
+|DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
+|DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-09-001、DP-09-005、DP-10-005|planning.comparison_*、audit_*、quality_*、dp.master_ticket、master_observation|
+|跨功能|dp.source_registry、version_header、planning.version_editor、version_task、version_parent、parent_fact、dp.sale_check、sale_delivery|
+
+迁移基线为 migrations/versions 的 14 个 Alembic 版本。migrations/platform 中的 V015 拆分来源并在提交前校验重建结果，V016 拆分版本头、编辑人、流程和各域输入行。输入行在校验前允许错误日期和数量，因此按原始字符保留。dp.sale_source 和 dp.sale_version 是兼容旧接口的视图。隔离测试脚本仍使用原有 Alembic 基线。
+
+```sql
+SELECT source_id, sku, channel, "start", "end", allow
+FROM planning.market_permits ORDER BY source_id, position;
+
+SELECT h.region,h.rev,h.state,q.object_id,q.expected,q.missing
+FROM dp.version_header h JOIN planning.quality_line q ON q.version_id=h.id;
+```
