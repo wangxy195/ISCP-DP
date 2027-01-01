@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01002.salesregion;
 
-import com.iscp.dp.workflow.PlanningExportController;
+import com.iscp.dp.workflow.PublishedController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01002")
-public class Dp01002SalesController extends PlanningExportController {
+public class Dp01002SalesController extends PublishedController {
     public Dp01002SalesController(JdbcTemplate db) {
         super(db, "DP-01-002", "", "sku",
             "DP-15-001", "country_code region_code sku_code day_key sales_region launch_date demand_date channel dc");
@@ -30,5 +30,15 @@ public class Dp01002SalesController extends PlanningExportController {
     @Override
     protected String differenceColumns() {
         return "country region sku day first last channel previous result_value source_ref";
+    }
+
+    @Override
+    protected String publicationPath() { return "matrix"; }
+
+    @Override
+    protected JsonNode content(JsonNode rows) {
+        var result=JSON.createArrayNode();
+        for (var row:rows) if (row.path("sale_eligible").asBoolean(false)) result.add(row);
+        return result;
     }
 }

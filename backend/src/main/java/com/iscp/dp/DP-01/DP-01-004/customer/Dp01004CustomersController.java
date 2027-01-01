@@ -2,14 +2,15 @@ package com.iscp.dp.dp01.dp01004.customer;
 
 import java.util.*;
 import tools.jackson.databind.JsonNode;
-import com.iscp.dp.workflow.PlanningExportController;
+import com.iscp.dp.workflow.PublishedController;
+import tools.jackson.databind.node.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp01004")
-public class Dp01004CustomersController extends PlanningExportController {
+public class Dp01004CustomersController extends PublishedController {
     public Dp01004CustomersController(JdbcTemplate db) {
         super(db, "DP-01-004", "customer:", "sold_to_id group_id period",
             "DP-13-001", "sold_to_id group_key period group_id child_a child_b group_target unit");
@@ -58,5 +59,20 @@ public class Dp01004CustomersController extends PlanningExportController {
     @Override
     protected String differenceColumns() {
         return "sold_to_id group_id period day unit children coverage group_target result_value previous cross_group reason source_ref source_id upstream snapshot";
+    }
+
+    @Override
+    protected String publicationPath() { return "nodes"; }
+
+    @Override
+    protected JsonNode content(JsonNode rows) {
+        var result=JSON.createArrayNode();
+        for (var row:rows) for (var child:row.path("children")) {
+            var node=result.addObject();
+            for (String name:"sold_to_id group_id period day unit source_ref channel_id".split(" ")) node.set(name,row.get(name));
+            node.set("customer_id",child.get("id"));
+            node.set("quantity",child.get("quantity"));
+        }
+        return result;
     }
 }
