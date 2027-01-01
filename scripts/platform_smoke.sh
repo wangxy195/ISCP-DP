@@ -52,4 +52,5 @@ for i in {1..50};do
 done
 for name in "${remaining[@]}"; do
  run_browser "$name"
+ if [[ "$name" == sales ]]; then backend/.venv/bin/python scripts/check_planning_exports.py; fi
 done

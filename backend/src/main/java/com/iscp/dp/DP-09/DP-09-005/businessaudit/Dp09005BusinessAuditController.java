@@ -1,6 +1,6 @@
 package com.iscp.dp.dp09.dp09005.businessaudit;
 
-import com.iscp.dp.workflow.PlanningCommandController;
+import com.iscp.dp.workflow.PlanningExportController;
 import com.iscp.dp.workflow.PlanningSource;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/dp/v1/features/dp09005")
-public class Dp09005BusinessAuditController extends PlanningCommandController {
+public class Dp09005BusinessAuditController extends PlanningExportController {
     public Dp09005BusinessAuditController(JdbcTemplate db) {
         super(db, "DP-09-005", "audit:", "object_id=PLAN revision=R1 request_no=Q9",
             "DP-10-006", "object_id revision request_no before_value after_value request_ref");
@@ -84,5 +84,10 @@ public class Dp09005BusinessAuditController extends PlanningCommandController {
     @Override
     protected tools.jackson.databind.JsonNode content(tools.jackson.databind.JsonNode rows) {
         return selectFields(rows,"source_ref day object_id revision request_no audit_action operator principal change_reason occurred_at diff_ref snapshot source_id master_snapshot cutoff rule");
+    }
+
+    @Override
+    protected String differenceColumns() {
+        return "source_ref day object_id revision request_no audit_action operator principal change_reason occurred_at diff_ref snapshot source_id master_snapshot cutoff rule before_value after_value result_value reason code";
     }
 }

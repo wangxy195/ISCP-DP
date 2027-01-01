@@ -18,7 +18,7 @@ public abstract class EvidenceController extends RegionController {
     }
 
     protected record Grant(boolean metrics, boolean reviewer, List<String> children, Set<String> roles, boolean download) {}
-    protected record Context(String scope, String region, String actor, Grant grant) {}
+    public record Context(String scope, String region, String actor, Grant grant) {}
     protected interface Read { Object run(Context c); }
 
     protected static class Denied extends RuntimeException {
@@ -39,7 +39,7 @@ public abstract class EvidenceController extends RegionController {
         return rows.getFirst();
     }
 
-    private Grant grant(String model,String region,String actor) {
+    protected Grant grant(String model,String region,String actor) {
         var roles=db.queryForList("""
             SELECT role,full_scope,quantity FROM dp.grant_scope
             WHERE tenant='T-DEMO' AND bu='MBG' AND model=? AND actor=?

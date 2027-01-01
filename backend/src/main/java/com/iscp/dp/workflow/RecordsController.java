@@ -35,7 +35,7 @@ public abstract class RecordsController extends EvidenceController {
         };
     }
 
-    private boolean matches(JsonNode row,Map<String,String> filters,JsonNode config,boolean draft) {
+    protected boolean matches(JsonNode row,Map<String,String> filters,JsonNode config,boolean draft) {
         String date=filters.getOrDefault("day","");
         if (!date.isEmpty() && !date.equals(row.path(draft?(prefix.isEmpty()?"demand_date":"business_date"):"day").asString("")))
             return false;
@@ -107,7 +107,7 @@ public abstract class RecordsController extends EvidenceController {
             """,String.class,c.scope(),c.region(),prefix.equals("customer:"),prefix.isEmpty() || prefix.equals("channel:"));
     }
 
-    private static <T> List<T> page(List<T> rows,int offset,int limit) {
+    protected static <T> List<T> page(List<T> rows,int offset,int limit) {
         int from=Math.min(offset,rows.size());
         return rows.subList(from,Math.min(rows.size(),from+limit));
     }

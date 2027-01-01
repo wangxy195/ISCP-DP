@@ -1,6 +1,6 @@
 package com.iscp.dp.dp01.dp01001.report;
 
-import java.nio.charset.StandardCharsets;
+import static com.iscp.dp.workflow.ReportCsv.render;
 import java.security.*;
 import java.util.*;
 import org.springframework.http.*;
@@ -31,27 +31,6 @@ public class Dp01001ExportController extends Dp01001ReportSupport {
         if ((report.path("needs_file").asBoolean() && !grant.editor()) || (quantity && !grant.quantity()))
             throw new Fault(403,"E108");
         return Arrays.stream(COLUMNS.get(kind).split(" ")).filter(k->quantity || !k.equals("qty")).toList();
-    }
-
-    private static String cell(String value) {
-        String stripped=value.stripLeading();
-        boolean protect=(!stripped.isEmpty() && "=+-@".indexOf(stripped.charAt(0))>=0)
-            || (!value.isEmpty() && "\t\r\n".indexOf(value.charAt(0))>=0);
-        return "\""+(protect?"'":"")+value.replace("\"","\"\"")+"\"";
-    }
-
-    private byte[] render(JsonNode rows,List<String> fields) {
-        StringBuilder csv=new StringBuilder("\ufeff");
-        csv.append(String.join(",",fields.stream().map(Dp01001ExportController::cell).toList())).append("\r\n");
-        for (var row:rows) {
-            var cells=new StringJoiner(",");
-            for (String key:fields) {
-                var value=row.path(key);
-                cells.add(cell(value.isArray()?value.toString().replace(",",", "):value.asString("")));
-            }
-            csv.append(cells).append("\r\n");
-        }
-        return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     private static String checksum(byte[] csv) {
