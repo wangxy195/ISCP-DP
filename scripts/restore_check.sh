@@ -8,6 +8,6 @@ target="restore_check_$$"
 createdb "$target"
 trap 'dropdb "$target"' EXIT
 pg_dump -Fc dp_dev | pg_restore --exit-on-error -d "$target"
-query="select (select count(*) from dp.sale_source),(select count(*) from planning.quality_paths),(select count(*) from dp.product_path),(select count(*) from dp.review),(select count(*) from planning.orders_source),(select count(*) from planning.orders_line),(select count(*) from planning.independent_source),(select count(*) from planning.independent_line)"
+query="select (select count(*) from dp.sale_source),(select count(*) from planning.quality_paths),(select count(*) from dp.product_path),(select count(*) from dp.review),(select count(*) from planning.orders_source),(select count(*) from planning.orders_line),(select count(*) from planning.independent_source),(select count(*) from planning.independent_line),(select count(*) from planning.sourcing_source),(select count(*) from planning.sourcing_path),(select count(*) from planning.sourcing_line)"
 test "$(psql -XAt -d dp_dev -c "$query")" = "$(psql -XAt -d "$target" -c "$query")"
 echo "PASS restore and row counts"

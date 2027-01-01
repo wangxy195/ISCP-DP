@@ -40,7 +40,7 @@ public abstract class PublishedController extends PlanningExportController {
 
     protected abstract String publicationPath();
 
-    @GetMapping("/{resource:matrix|paths|nodes|dictionary|policy|calendar|cycles|transitions|inheritance|submission-templates|comparison|change-chain|work-orders|order-balances|independent-candidates}")
+    @GetMapping("/{resource:matrix|paths|nodes|dictionary|policy|calendar|cycles|transitions|inheritance|submission-templates|comparison|change-chain|work-orders|order-balances|independent-candidates|sourcing-snapshots}")
     public ResponseEntity<?> published(@PathVariable String resource,@RequestParam("scope_id") String scope,
             @RequestParam String region,@RequestParam("version_id") UUID version,
             @RequestHeader("X-Demo-Actor") String actor,@RequestParam(defaultValue="false") boolean historical,

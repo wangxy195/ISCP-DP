@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-005 外部供源信号|planning.sourcing_source、planning.sourcing_path、planning.sourcing_line、dp.product_path|
 |DP-02-004 独立需求导入|planning.independent_source、planning.independent_line、dp.version_header|
 |DP-02-001 订单与出货|planning.orders_source、planning.orders_line、dp.version_header|
 |DP-09-001、DP-09-005、DP-10-005|planning.comparison_*、audit_*、quality_*、dp.master_ticket、master_observation|
@@ -66,4 +67,18 @@ SELECT v.id, v.state, l.position, l.source_line, l.product_code, l.customer_code
 FROM dp.version_header v JOIN planning.independent_line l ON v.id=l.version_id
 WHERE v.model='MBG-DEMO' AND v.region='independent:CN-E'
 ORDER BY v.id,l.position;
+```
+
+## V021 外部供源信号
+
+scripts/database.sh 迁移前自动备份。planning.sourcing_source 通过 dp.source_registry 绑定产品版本，planning.sourcing_path 存放该截面的来源、产品、工厂和有效区间。planning.sourcing_line 以版本和物理行序定位原始文本，按四项业务键建立索引。Java 校验时将外部路径与 dp.product_path 的有效期取交集。引用和结果沿用共享核验、发布及审计表。DP-16 负责资格及分配。[接口与样例](../contracts/openapi/DP-02-005.md)
+
+```sql
+SELECT i.source_id, v.version_code, p.source_code, p.product_code, p.plant, p.valid_from, p.valid_to
+FROM planning.sourcing_source i
+JOIN dp.source_registry s ON s.id=i.source_id
+JOIN dp.product_version v ON v.id=s.product_id
+JOIN planning.sourcing_path p ON i.source_id=p.source_id
+WHERE s.model='MBG-DEMO' AND s.region='sourcing:CN-E'
+ORDER BY i.source_id, p.source_code, p.product_code, p.plant, p.valid_from;
 ```

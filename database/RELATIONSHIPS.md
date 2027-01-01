@@ -169,6 +169,9 @@ flowchart LR
   planning_quality_line --> dp_version_header
   planning_quality_paths --> planning_quality
   planning_quality_paths --> dp_source_registry
+  planning_sourcing_line --> dp_version_header
+  planning_sourcing_path --> planning_sourcing_source
+  planning_sourcing_source --> dp_source_registry
   planning_submission --> dp_source_registry
   planning_submission_auditors --> planning_submission
   planning_submission_auditors --> dp_source_registry

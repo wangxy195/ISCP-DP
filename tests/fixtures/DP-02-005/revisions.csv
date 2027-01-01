@@ -1,0 +1,4 @@
+source_ref,business_date,source_code,product_code,candidate_plant,supply_period,plant,source_hint,available_qty,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,EXT01,K01,A01,2027-W13,A01,70%,90,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,EXT01,K01,A01,2027-W13,A01,0.3,80,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00
+S4,2027-04-01,EXT01,K01,A01,2027-W14,A01,0.2,20,1,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00

@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 122 张物理表、862 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 125 张物理表、887 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -2157,6 +2157,66 @@ DP-10-005 主数据校验 · 业务关系
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX quality_paths_parent_id_position_key ON planning.quality_paths USING btree (parent_id, "position")`
 - `CREATE UNIQUE INDEX quality_paths_pkey ON planning.quality_paths USING btree (row_id)`
+
+### planning.sourcing_line
+
+DP-02-005 外部供源信号 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|source_code|text|否||来源编码|
+|product_code|text|否||产品编码|
+|candidate_plant|text|否||候选厂|
+|supply_period|text|否||供源期间|
+|plant|text|否||外部建议工厂|
+|source_hint|text|否||外部供源建议比例原值|
+|available_qty|text|否||外部可供量原值|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX sourcing_business_key ON planning.sourcing_line USING btree (version_id, source_code, product_code, candidate_plant, supply_period)`
+- `CREATE UNIQUE INDEX sourcing_line_pkey ON planning.sourcing_line USING btree (version_id, "position")`
+
+### planning.sourcing_path
+
+DP-02-005 外部供源信号 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|source_code|text|是||来源编码|
+|product_code|text|是||产品编码|
+|plant|text|是||外部建议工厂|
+|valid_from|date|是||生效日|
+|valid_to|date|是||失效日（不含）|
+
+- `CHECK ((valid_from < valid_to))`
+- `PRIMARY KEY (source_id, source_code, product_code, plant, valid_from)`
+- `FOREIGN KEY (source_id) REFERENCES planning.sourcing_source(source_id)`
+- `CREATE UNIQUE INDEX sourcing_path_pkey ON planning.sourcing_path USING btree (source_id, source_code, product_code, plant, valid_from)`
+
+### planning.sourcing_source
+
+DP-02-005 外部供源信号 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX sourcing_source_pkey ON planning.sourcing_source USING btree (source_id)`
 
 ### planning.submission
 

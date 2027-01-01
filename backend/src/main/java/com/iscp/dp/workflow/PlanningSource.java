@@ -24,6 +24,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             return reduced;
         }
         var copy=config.deepCopy();
+        if (prefix.equals("sourcing:")) copy.remove("paths");
         if (prefix.equals("audit:")) copy.remove("actions");
         return copy;
     }
@@ -66,7 +67,16 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'independent:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'sourcing:%' THEN
+                    (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('paths',coalesce((
+                        SELECT jsonb_agg(jsonb_build_object('source_code',p.source_code,'product_code',p.product_code,
+                            'plant',p.plant,'start',greatest(p.valid_from,m.valid_from),'end',least(p.valid_to,m.valid_to))
+                            ORDER BY p.source_code,p.product_code,p.plant,p.valid_from,m.valid_from)
+                        FROM planning.sourcing_path p JOIN dp.product_path m ON m.version_id=s.product_id
+                            AND m.sku=p.product_code AND m.in_scope AND m.valid_from<p.valid_to AND m.valid_to>p.valid_from
+                        WHERE p.source_id=i.source_id),'[]'::jsonb)))::text
+                     FROM planning.sourcing_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'independent:%' THEN
                     (SELECT (to_jsonb(i)-'source_id')::text FROM planning.independent_source i WHERE i.source_id=s.id)
                     WHEN s.region LIKE 'orders:%' THEN
                     (SELECT (to_jsonb(o)-'source_id')::text FROM planning.orders_source o WHERE o.source_id=s.id)
@@ -92,7 +102,9 @@ public record PlanningSource(String id,long product,String version,String snapsh
             String[] parts=region.split(":",2);
             String kind=parts.length==1?"":parts[0];
             PlanningSource parent=null;
-            if (kind.equals("quality")) {
+            if (kind.equals("sourcing")) {
+                hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
+            } else if (kind.equals("quality")) {
                 cutoff(cfg,kind);
                 hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
             } else if (PARENTS.containsKey(kind)) {
