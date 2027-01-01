@@ -1,5 +1,5 @@
 import {h} from 'vue'
-import './calendar.css'
+import './Calendar.css'
 
 export const calendarDemo:Record<string,string>={
  source_ref:'S01',business_date:'2027-04-01',bu:'MBG',location:'DC-CN',mfg_week:'2027-W13',

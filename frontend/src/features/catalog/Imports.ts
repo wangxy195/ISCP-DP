@@ -1,5 +1,5 @@
 import {defineComponent,h,ref,onMounted,onUnmounted} from 'vue'
-import './imports.css'
+import './Imports.css'
 type Draft={id:number;code:string;source_ref:string;rev:number;model:string}
 type Segment={sku:string;valid_from:string;valid_to:string;mtm:string;reason?:string}
 type Issue={code:string;rows:number[];field:string;raw:string;advice:string;sku:string;start:string;end:string}

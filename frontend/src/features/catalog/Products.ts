@@ -1,5 +1,5 @@
 import {defineComponent,h,onMounted,onUnmounted,ref} from 'vue'
-import './products.css'
+import './Products.css'
 
 type Version={id:number;version_code:string;snapshot_id:string;window_from:string;window_to:string;is_current:boolean}
 type Leaf={sku:string;family:string;model_code:string;mtm:string;valid_from:string;valid_to:string;plannable:boolean;color:string|null;memory:string|null;storage:string|null}

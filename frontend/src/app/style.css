@@ -1,10 +1,46 @@
-body{margin:0;background:#f2f6fa;color:#16304d;font:16px system-ui}
-main{max-width:860px;margin:9vh auto;padding:24px}
-header{white-space:pre-wrap;color:#08746f;font-weight:650}
-h1{font-size:36px;margin:12px 0 32px}
-section{background:white;border:1px solid #dae3ee;padding:28px;border-radius:16px}
-h2{font-size:20px;margin:0}
-button{cursor:pointer;background:#096966;color:white;border:none;border-radius:8px;padding:12px 20px;font:inherit}
-button:disabled{opacity:.6}
-nav{margin-top:20px}button{margin:3px;font-size:14px}button[aria-pressed=false]{color:#234466;background:#edf2f7}
-.table{overflow:auto;margin-top:20px}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid #e4ebf1;padding:12px}th{background:#f3f7fa;font-size:14px}
+:root{font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#192f48;background:#eff3f8;--line:#d5dee8;--blue:#075fa6}
+body{margin:0}
+.workspace{display:flex;flex-wrap:wrap}
+.mast{display:flex;align-items:center;gap:18px;background:#092c55;color:white;height:48px;width:100%;position:sticky;top:0;z-index:10}
+.mast strong{font:700 20px Arial;letter-spacing:1px}
+.mast span{border-left:1px solid #7289a4;padding-left:18px}
+.mast small{margin-left:auto;padding-right:20px;color:#e0edf9}
+.mast button{display:grid;background:transparent;padding:10px;margin:0 0 0 9px}
+.rail{background:#fff;border-right:1px solid var(--line);width:188px;position:sticky;top:48px;height:calc(100dvh - 48px);overflow:auto}
+.rail b{display:block;font-size:12px;color:#61748a;padding:15px 18px 6px}
+.rail a{display:block;padding:7px 22px;text-decoration:none;color:#203c5a;border-left:3px solid transparent;font-size:13px}
+.rail a:hover{background:#f1f6fb}
+.rail a.router-link-active{background:#e3f1ff;color:#00559d;border-color:#0089d1;font-weight:600}
+.content{flex:1;min-width:0}
+.crumb{background:white;border-bottom:1px solid var(--line);padding:11px 20px;color:#51667d;font-size:13px}
+.crumb strong{color:#173b5c}
+main{padding:16px;overflow:auto}
+main section{background:white;border:1px solid var(--line);padding:18px}
+header{color:#526a82;font-size:12px}
+.workspace main h1{font-size:21px;margin:8px 0 18px;letter-spacing:.2px}
+main h2{font-size:16px;margin:10px 0}
+button{cursor:pointer;background:var(--blue);color:white;border:none;font:inherit}
+.workspace main button{margin:3px;font-size:13px;padding:7px 13px;min-height:32px;border-radius:3px}
+button:disabled{opacity:.55;cursor:default}
+.workspace button[aria-pressed=false]{color:#254863;background:#edf2f7}
+.workspace button:hover:not(:disabled){background:#044879;color:white}
+.workspace main :is(input:not([type=checkbox],[type=radio]),select,textarea){border:1px solid #adbfd1;border-radius:3px;padding:6px 9px;height:auto;min-height:32px;box-sizing:border-box}
+.workspace .products form button{height:32px;margin:0}
+.workspace .columns{border-radius:2px}
+.workspace .sales .proof{background:#f2f8fd;border-color:#1581cb;padding:14px}
+.workspace main nav{margin:12px 0;padding:6px 0}
+.table{overflow:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+.workspace main :is(th,td){text-align:left;border-bottom:1px solid #dfe6ee;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.workspace main th{background:#ecf2f8;color:#334d67}
+tbody tr:hover{background:#eef7ff}
+:focus-visible{outline:2px solid #138cd6;outline-offset:2px}
+@media(max-width:850px){
+ .rail{position:fixed;z-index:9;box-shadow:4px 0 16px #0c294526}
+ main{padding:8px}
+ main section{padding:12px}
+ .mast{gap:9px}
+ .mast small{padding-right:8px;font-size:10px}
+ .mast span{padding-left:9px}
+ .workspace .columns{grid-template-columns:1fr}
+}

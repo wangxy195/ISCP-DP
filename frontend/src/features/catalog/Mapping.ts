@@ -1,5 +1,5 @@
 import {defineComponent,h,onMounted,onUnmounted,ref} from 'vue'
-import './mapping.css'
+import './Mapping.css'
 type Path={path_id:string;sku:string;mtm:string;valid_from:string;valid_to:string}
 type Edge={from_sku:string;to_sku:string;valid_from:string;valid_to:string;approval_ref:string}
 type Draft={code:string;source_ref:string;id:number;state:string;rev:number;paths:Path[];substitutions:Edge[];

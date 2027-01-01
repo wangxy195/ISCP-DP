@@ -1,5 +1,5 @@
 import {defineComponent,h,ref,onMounted} from 'vue'
-import './approval.css'
+import './Approval.css'
 type Task={id:string;round_no:number;task_rev:number;status:string;owner_name:string|null;due_at:string;decision:string;issue:string;submitter:string}
 type Proof={metrics:{unique:number;total:number};warnings:{code:string;skus:string[]}[];total:number;moved:number;
  facts:{id:string;sku:string;before:string;after:string;qty:number;day:string}[]}

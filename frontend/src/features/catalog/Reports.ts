@@ -1,5 +1,5 @@
 import {defineComponent,h,onMounted,onUnmounted,ref,type VNodeChild} from 'vue'
-import './reports.css'
+import './Reports.css'
 
 type Version={id:number;version_code:string;snapshot_id:string;is_current:boolean;event_id?:string;
  generation:number;published_at:string;digest:string;actions:{actor:string;action:string;request_id:string;created_at:string}[]}
