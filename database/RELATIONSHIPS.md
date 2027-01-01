@@ -154,6 +154,9 @@ flowchart LR
   planning_market_permits --> dp_source_registry
   planning_market_warehouses --> planning_market
   planning_market_warehouses --> dp_source_registry
+  planning_orders_line --> dp_version_header
+  planning_orders_source --> dp_source_registry
+  planning_orders_source --> dp_source_registry
   planning_parent_fact --> planning_version_parent
   planning_quality --> dp_source_registry
   planning_quality_expected --> planning_quality

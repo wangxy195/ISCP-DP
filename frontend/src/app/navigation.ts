@@ -1,3 +1,4 @@
+import {Orders} from '../features/DP-02/DP-02-001/orders/Dp02001Page'
 import type {Component} from 'vue'
 import {defineStore} from 'pinia'
 import {Products} from '../features/DP-01/DP-01-001/product/Dp01001Products'
@@ -20,7 +21,7 @@ import {Submission} from '../features/DP-01/DP-01-011/submission/Dp01011Page'
 import {Comparison} from '../features/DP-09/DP-09-001/comparison/Dp09001Page'
 import {BusinessAudit} from '../features/DP-09/DP-09-005/businessaudit/Dp09005Page'
 import {MasterQuality} from '../features/DP-10/DP-10-005/masterquality/Dp10005Page'
-export const groups = ['产品与市场','计划配置','发布与治理']
+export const groups = ['产品与市场','计划配置','发布与治理','需求信号与历史']
 function page(group:number,key:string,label:string,component:Component) {
   return {group:groups[group],key,label,component}
 }
@@ -43,6 +44,7 @@ export const pages = [
   page(2,'reports','追溯与报表',Reports),
   page(2,'audit','业务审计',BusinessAudit),
   page(2,'quality','主数据校验',MasterQuality),
+  page(3,'orders','订单与出货接入',Orders),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

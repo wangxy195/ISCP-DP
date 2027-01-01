@@ -22,12 +22,12 @@ assert model in call('product-scopes')['items']
 version=call('versions?'+scope)['items'][0]
 call('versions?scope_id=PRIVATE',status=404)
 assert call(f"versions/{version['id']}/tree?{scope}&as_of=2027-04-01&q=K01")['items']
-for code in ['01002','01003','01004','01005','01007','01008','01009','01011','01012','01013','09001','09005','10005']:
+for code in ['01002','01003','01004','01005','01007','01008','01009','01011','01012','01013','02001','09001','09005','10005']:
     base='features/dp'+code+'/'
     assert 'CN-E' in call(base+'regions?'+scope)
     assert call(base+'records?'+scope+'&region=CN-E')['sources'],code
     call(base+'regions?'+scope,'noaccess',status=404)
-print('PASS DP-01-001 product version and tree, 13 region grants, restrictions and PostgreSQL sources')
+print('PASS DP-01-001 product version and tree, 14 region grants, restrictions and PostgreSQL sources')
 def review(actor,action,status=200,**params):
     return call('demo/reviews',actor,dict(model=model,action=action,**params),status)
 row=review('editor','submit')

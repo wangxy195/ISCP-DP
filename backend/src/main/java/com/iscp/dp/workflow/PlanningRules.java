@@ -47,11 +47,12 @@ public abstract class PlanningRules {
         }
         finish();
         int count=rows.size(),bad=(int)rows.stream().filter(r->has(r,"code")).count();
-        set(report,"rows",rows,"checked",count,"passed",count-bad,"errors",bad,"duplicates",this.inputs.size()-count,
+        set(report,"rows",rows,"checked",count,"passed",count-bad,"errors",bad,"duplicates",duplicates(),
             "source_hash",source.hash(),"rule_set","DEMO-01","rate",count==0?null:Math.rint(10000.0*(count-bad)/count)/100);
         return report;
     }
 
+    protected int duplicates() { return inputs.size()-rows.size(); }
     protected boolean deduplicate(ObjectNode raw) { return has(raw,"source_ref"); }
     protected void prepare() {}
     protected abstract void resolve(ObjectNode row,ObjectNode raw);

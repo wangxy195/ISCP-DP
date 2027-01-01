@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 118 张物理表、819 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 120 张物理表、841 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -228,7 +228,7 @@ DP-01-001 产品、配置映射与发布
 |---|---|---|---|---|
 |model|text|是||计划范围|
 |ref|text|是||ref|
-|unit|text|是||unit|
+|unit|text|是||计量单位|
 |facts_set_id|bigint|是||facts set id|
 
 - `FOREIGN KEY (facts_set_id) REFERENCES dp.evidence_set(id)`
@@ -930,8 +930,8 @@ DP-09-005 业务审计 · 业务关系
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
 |day|date|否||业务日期|
-|cutoff|text|否||cutoff|
-|upstream|text|否||upstream|
+|cutoff|text|否||截面截止时间|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -1001,7 +1001,7 @@ DP-01-012 日历 · 业务关系
 |row_id|bigint|是|IDENTITY|行主键|
 |bu|text|否||业务单元|
 |weeks|integer|否||weeks|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 |first_week|date|否||first week|
 
 - `PRIMARY KEY (row_id)`
@@ -1120,7 +1120,7 @@ DP-01-003 渠道 · 业务关系
 |---|---|---|---|---|
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -1241,8 +1241,8 @@ DP-09-001 比较 · 业务关系
 |row_id|bigint|是|IDENTITY|行主键|
 |day|date|否||业务日期|
 |scope|text|否||scope|
-|upstream|text|否||upstream|
-|cutoff|text|否||cutoff|
+|upstream|text|否||上游截面|
+|cutoff|text|否||截面截止时间|
 |parent_version|text|否||parent version|
 
 - `PRIMARY KEY (row_id)`
@@ -1322,7 +1322,7 @@ DP-09-001 比较 · 业务关系
 |source_id|text|是||来源标识|
 |parent_id|bigint|是||上级记录|
 |row_id|bigint|是|IDENTITY|行主键|
-|unit|text|否||unit|
+|unit|text|否||计量单位|
 |bucket|text|否||bucket|
 |currency|text|否||currency|
 
@@ -1341,8 +1341,8 @@ DP-01-004 客户 · 业务关系
 |---|---|---|---|---|
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
-|upstream|text|否||upstream|
-|unit|text|否||unit|
+|upstream|text|否||上游截面|
+|unit|text|否||计量单位|
 |channel|text|否||channel|
 
 - `PRIMARY KEY (row_id)`
@@ -1405,7 +1405,7 @@ DP-01-004 客户 · 候选输入明细
 |child_a|text|否||child a|
 |child_b|text|否||child b|
 |group_target|text|否||group target|
-|unit|text|否||unit|
+|unit|text|否||计量单位|
 
 - `PRIMARY KEY (version_id, "position")`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
@@ -1459,7 +1459,7 @@ DP-01-007 节奏 · 业务关系
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
 |location|text|否||location|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -1480,7 +1480,7 @@ DP-01-007 节奏 · 候选输入明细
 |bu|text|否||业务单元|
 |cycle_id|text|否||cycle id|
 |stage|text|否||stage|
-|cutoff|text|否||cutoff|
+|cutoff|text|否||截面截止时间|
 |lock|text|否||lock|
 |review|text|否||review|
 
@@ -1517,7 +1517,7 @@ DP-01-005 计量 · 业务关系
 |---|---|---|---|---|
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 |base_unit|text|否||base unit|
 
 - `PRIMARY KEY (row_id)`
@@ -1577,7 +1577,7 @@ DP-01-005 计量 · 候选输入明细
 |business_date|text|否||业务日期原值|
 |origin|text|否||origin|
 |demand_type|text|否||demand type|
-|unit|text|否||unit|
+|unit|text|否||计量单位|
 |quantity|text|否||数量或数量可见权限|
 |units_per_box|text|否||units per box|
 |measure_kind|text|否||measure kind|
@@ -1616,9 +1616,9 @@ DP-01-008 冻结 · 业务关系
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
 |last|integer|否||last|
-|unit|text|否||unit|
+|unit|text|否||计量单位|
 |batch|text|否||batch|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -1717,7 +1717,7 @@ DP-01-009 岗位 · 业务关系
 |day|date|否||业务日期|
 |from|date|否||from|
 |until|date|否||until|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -1837,7 +1837,7 @@ DP-01-005 导入来源 · 业务关系
 |row_id|bigint|是|IDENTITY|行主键|
 |origin|text|否||origin|
 |day|date|否||业务日期|
-|unit|text|否||unit|
+|unit|text|否||计量单位|
 |quantity|numeric|否||数量或数量可见权限|
 
 - `UNIQUE (parent_id, code)`
@@ -1951,6 +1951,52 @@ DP-01-002 区域与可售 · 业务关系
 - `CREATE UNIQUE INDEX market_warehouses_parent_id_position_key ON planning.market_warehouses USING btree (parent_id, "position")`
 - `CREATE UNIQUE INDEX market_warehouses_pkey ON planning.market_warehouses USING btree (row_id)`
 
+### planning.orders_line
+
+DP-02-001 订单与出货接入 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|order_no|text|否||订单号|
+|line_no|text|否||订单行号|
+|delivery_batch|text|否||交付批次|
+|ordered_qty|text|否||订购量原值|
+|shipped_qty|text|否||发运量原值|
+|cancelled_qty|text|否||取消量原值|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、发运或冲销|
+|shipment_id|text|否||唯一发运行|
+|reversal_ref|text|否||被冲销发运行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+|source_system|text|否||来源系统|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX orders_business_key ON planning.orders_line USING btree (version_id, order_no, line_no, delivery_batch)`
+- `CREATE UNIQUE INDEX orders_line_pkey ON planning.orders_line USING btree (version_id, "position")`
+
+### planning.orders_source
+
+DP-02-001 订单与出货接入 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|source_system|text|是||来源系统|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX orders_source_pkey ON planning.orders_source USING btree (source_id)`
+
 ### planning.parent_fact
 
 跨功能版本与审批 · 业务关系
@@ -1978,7 +2024,7 @@ DP-10-005 主数据校验 · 业务关系
 |day|date|否||业务日期|
 |owner|text|否||责任人|
 |window|text|否||window|
-|cutoff|text|否||cutoff|
+|cutoff|text|否||截面截止时间|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -2075,7 +2121,7 @@ DP-01-011 提报 · 业务关系
 |---|---|---|---|---|
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 |auditor|text|否||auditor|
 |submitter|text|否||submitter|
 |escalate_to|text|否||escalate to|
@@ -2196,7 +2242,7 @@ DP-01-013 模板 · 业务关系
 |source_id|text|是||来源标识|
 |row_id|bigint|是|IDENTITY|行主键|
 |bu|text|否||业务单元|
-|upstream|text|否||upstream|
+|upstream|text|否||上游截面|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -2329,8 +2375,8 @@ DP-01-013 模板 · 业务关系
 |---|---|---|---|---|
 |version_id|uuid|是||版本标识|
 |parent_version|text|否||parent version|
-|cutoff|text|否||cutoff|
-|unit|text|否||unit|
+|cutoff|text|否||截面截止时间|
+|unit|text|否||计量单位|
 |bucket|text|否||bucket|
 |currency|text|否||currency|
 |master_snapshot|text|否||master snapshot|

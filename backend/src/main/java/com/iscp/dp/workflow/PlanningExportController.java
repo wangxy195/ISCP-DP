@@ -13,9 +13,9 @@ import tools.jackson.databind.node.ObjectNode;
 public abstract class PlanningExportController extends PlanningReportController {
     private static final String[] TEXT=("channel_id group_id period bu object_id revision master_version validity "+
         "request_no parent_version range_id leaf_key level_id responsibility template_id rule_item version_type "+
-        "bucket role cycle_id stage mfg_week location fiscal_month post measure_kind origin demand_type unit sku code").split(" ");
+        "bucket role cycle_id stage mfg_week location fiscal_month post measure_kind origin demand_type unit sku code order_no line_no delivery_batch").split(" ");
     private static final String[] FLAGS=("unassigned_only conflicts_only overdue_only late_only restricted_only "+
-        "override_only overlap_only missing_only inherited_only orphan_only unknown_only").split(" ");
+        "override_only overlap_only missing_only inherited_only orphan_only unknown_only negative_only").split(" ");
 
     protected PlanningExportController(JdbcTemplate db,String feature,String prefix,String filters,String consumer,String fields) {
         super(db,feature,prefix,filters,consumer,fields);

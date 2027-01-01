@@ -72,3 +72,7 @@ fi
 if [[ "$(sql -Atc "select count(*) from information_schema.columns where table_schema='dp' and table_name='revision_path' and column_name='source_row'")" == 0 ]]; then
  sql -f database/migrations/platform/V018__path_provenance.sql
 fi
+if [[ "$(sql -Atc "select to_regclass('planning.orders_line') is null")" == t ]]; then
+ bash scripts/database.sh backup
+ sql -f database/migrations/platform/V019__order_shipments.sql
+fi

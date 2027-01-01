@@ -1,6 +1,6 @@
 # DP 后端
 
-Java 25、Spring Boot 4.2.1、Spring MVC、Spring JDBC 和 PostgreSQL 17。前端请求统一发往本机 18080。Spring 负责 S01 与 S02 的接口、业务规则和后台作业。开发环境使用合成数据与模拟身份。
+Java 25、Spring Boot 4.2.1、Spring MVC、Spring JDBC 和 PostgreSQL 17。前端请求统一发往本机 18080。Spring 负责 S01、S02 与 S03 已开发功能的接口、业务规则和后台作业。开发环境使用合成数据与模拟身份。
 
 ## 按功能找代码
 
@@ -10,6 +10,7 @@ Java 25、Spring Boot 4.2.1、Spring MVC、Spring JDBC 和 PostgreSQL 17。前�
 |---|---|
 |DP-01/DP-01-001|product 查询、mapping 编辑、imports 导入、approval 复核发布、report 追溯报表、resolution 批量解析与模拟交付|
 |DP-01 下其他已实现编号|区域、渠道、客户、需求类型、周期、冻结、岗位交接、提报层级、日历、模板|
+|DP-02/DP-02-001/orders|按变更序号合并订单快照和发运行，校验取消量、冲销与未交量|
 |DP-09/DP-09-001/comparison、DP-09/DP-09-005/businessaudit|版本复制与比较、业务审计与追溯|
 |DP-10/DP-10-005/masterquality|计划主数据覆盖校验、工单和复测|
 |access、review|授权与证据查询、模拟审批及交付|

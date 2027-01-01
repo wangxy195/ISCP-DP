@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-001 订单与出货|planning.orders_source、planning.orders_line、dp.version_header|
 |DP-09-001、DP-09-005、DP-10-005|planning.comparison_*、audit_*、quality_*、dp.master_ticket、master_observation|
 |跨功能|dp.source_registry、version_header、planning.version_editor、version_task、version_parent、parent_fact、dp.sale_check、sale_delivery|
 
@@ -40,4 +41,16 @@ FROM information_schema.columns JOIN information_schema.tables
 USING (table_schema,table_name)
 WHERE table_schema IN ('dp','planning') AND table_type='BASE TABLE'
 AND data_type IN ('json','jsonb');
+```
+
+## V019 订单与出货
+
+迁移前由 scripts/database.sh 自动备份。planning.orders_source 绑定 ERP-DEMO-01、ERP-DEMO-02 与 DICT-01，截止分别为上海时间 2027 年 4 月 1 日、2 日 18 时。planning.orders_line 以版本和行序为主键，保留源字符供错误定位，订单数量由 Java 使用 BigDecimal 处理。批次核验与发布沿用 dp.sale_check 和 dp.sale_event 视图，物理证据存于关系表。只在隔离库运行 scripts/check_orders.py。
+
+```sql
+SELECT v.id, v.state, l.position, l.order_no, l.line_no, l.delivery_batch,
+       l.change_seq, l.event_type, l.shipment_id, l.reversal_ref
+FROM dp.version_header v JOIN planning.orders_line l ON v.id=l.version_id
+WHERE v.model='MBG-DEMO' AND v.region='orders:CN-E'
+ORDER BY v.created DESC, l.position;
 ```

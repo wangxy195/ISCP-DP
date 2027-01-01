@@ -14,7 +14,13 @@
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 14 个功能。
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 15 个功能。
+
+## S03 订单与出货接入
+
+[订单工作台](http://127.0.0.1:15173/#/orders) · [Vue 页面](frontend/src/features/DP-02/DP-02-001/orders/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-02/DP-02-001/orders/) · [接口约定](contracts/openapi/DP-02-001.md) · [合成 CSV](tests/fixtures/DP-02-001/)
+
+运行下方启动脚本即可应用 V019。使用数据专员身份预览模拟订单或导入文件，在批次预检中核对结果，再切换到独立复核人确认。已确认版可派生新候选。真实 ERP 和下游接收尚未接通。
 
 ## 启动本地工作台
 

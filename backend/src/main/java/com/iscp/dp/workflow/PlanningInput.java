@@ -23,7 +23,7 @@ final class PlanningInput {
         for (int i=0;i<names.length;i++) aliases.put(names[i],this.fields.get(i+2));
     }
 
-    boolean traced() { return Set.of("quality:","comparison:","audit:").contains(prefix); }
+    boolean traced() { return Set.of("quality:","comparison:","audit:","orders:").contains(prefix); }
 
     private static void valid(boolean ok) {
         if (!ok) throw new IllegalArgumentException("Invalid command");
@@ -37,6 +37,7 @@ final class PlanningInput {
             case "" -> line.put("channel","DIRECT").put("dc","DC-CN");
             case "customer:" -> line.put("unit","台");
             case "demand:" -> line.put("included",false);
+            case "orders:" -> line.put("change_seq","1").put("event_type","SNAPSHOT").put("source_system","ERP-DEMO");
             case "calendar:" -> line.put("location","DC-CN");
             case "submission:" -> line.putNull("submitter").putNull("auditor").put("mode","计量");
         }
@@ -51,9 +52,16 @@ final class PlanningInput {
             } else if (value.isNull() && line.get(field).isNull()) continue;
             else {
                 valid(value.isString() || (value.isNumber() && (prefix.equals("customer:") ||
+                    (prefix.equals("orders:") && Set.of("ordered_qty","shipped_qty","cancelled_qty","change_seq").contains(field)) ||
                     Set.of("quantity","units_per_box","ordinal","frozen","days_a","days_b","week_qty").contains(field))));
                 String text=value.asString().strip();
                 int max=Set.of("","channel:","customer:","demand:").contains(prefix)?128:64;
+                if (prefix.equals("orders:")) max=switch(field) {
+                    case "source_ref" -> 128;
+                    case "shipment_id","reversal_ref" -> 80;
+                    case "source_system" -> 32;
+                    default -> 64;
+                };
                 if (prefix.equals("customer:") && Set.of("source_ref","sold_to_id","group_key","period").contains(field)) max=64;
                 if (prefix.equals("channel:") && Set.of("source_ref","transaction_line","channel_key","day_key").contains(field)) max=64;
                 if (prefix.equals("demand:") && Set.of("source_ref","origin","demand_type","unit","parent_ref").contains(field))
@@ -74,13 +82,14 @@ final class PlanningInput {
         for (String k:COMMON) body.putNull(k);
         body.put("note","");
         if (traced()) body.putNull("release_id").putNull("payload_digest");
+        if (prefix.equals("orders:")) body.put("incremental",false);
         if (prefix.equals("template:")) body.put("mbg_confirm",false);
         if (prefix.equals("comparison:")) body.put("replace_snapshot",false).put("edit_leaf",false);
         for (var item:raw.properties()) {
             String k=item.getKey();
             var v=item.getValue();
             valid(body.has(k));
-            if (BOOL.contains(k)) {
+            if (BOOL.contains(k)||k.equals("incremental")) {
                 valid(v.isBoolean());
                 body.set(k,v);
             } else if (v.isNull()) valid(!k.equals("note"));

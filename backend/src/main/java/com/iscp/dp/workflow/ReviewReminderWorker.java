@@ -14,7 +14,7 @@ public class ReviewReminderWorker {
     }
 
     @Transactional
-    @Scheduled(fixedDelay=60000)
+    @Scheduled(fixedDelayString="${dp.reminder.interval-ms:60000}")
     public void remind() {
         db.update("""
             INSERT INTO dp.sale_notice(task,kind)

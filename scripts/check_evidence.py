@@ -1,4 +1,4 @@
-"""Exercise Java feature boundaries before any compatibility server starts."""
+"""Exercise Java feature boundaries on the isolated database."""
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import json
@@ -16,7 +16,7 @@ def expect(code, path, status, actor='editor', method='GET', region='CN-E'):
         assert response.status == status, (code, path, response.status)
         return json.load(response)
 
-for code in ['01002','01003','01004','01005','01007','01008','01009','01011','01012','01013','09001','09005','10005']:
+for code in ['01002','01003','01004','01005','01007','01008','01009','01011','01012','01013','02001','09001','09005','10005']:
     assert 'CN-E' in expect(code,'regions',200)
     expect(code,'history',404)
     expect(code,'records/S01',404,region='audit:CN-E')
@@ -25,4 +25,4 @@ for code in ['01002','01003','01004','01005','01007','01008','01009','01011','01
 for method in ['POST','PUT','PATCH','DELETE']:
     assert expect('09005','history',403,method=method)['detail']['rule']=='R04'
 assert expect('01004','checks/'+str(uuid4()),403,actor='manager')['detail']['error_id']=='DP-01-004.E101'
-print('PASS Java S02 13 scopes, evidence isolation, DP-01-004 limited access and DP-09-005 read-only audit')
+print('PASS Java S02/S03 14 scopes, evidence isolation, DP-01-004 limited access and DP-09-005 read-only audit')

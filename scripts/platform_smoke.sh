@@ -8,12 +8,17 @@ export DP_JAVA_URL=http://127.0.0.1:18084
 pids=()
 cleanup(){
  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+ wait || true
+ if [[ -n "${runtime_jar:-}" ]]; then unlink "$runtime_jar"; fi
  bash scripts/database.sh stop
 }
 trap cleanup EXIT
 bash scripts/database.sh
 if [[ -x .runtime/jdk/Contents/Home/bin/java ]]; then export JAVA_HOME="$PWD/.runtime/jdk/Contents/Home"; fi
-DP_DB_PASSWORD="$(cat "$DP_SOCKET/dp_runtime.local")" "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar backend/target/dp-0.2.0.jar --server.port=18084 --spring.datasource.url=jdbc:postgresql://127.0.0.1:15433/dp_dev &
+# A concurrent Maven build can replace the archive while Spring is loading classes.
+runtime_jar=$(mktemp "$DP_SOCKET/application.XXXXXXXX")
+cp backend/target/dp-0.2.0.jar "$runtime_jar"
+DP_DB_PASSWORD="$(cat "$DP_SOCKET/dp_runtime.local")" "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar "$runtime_jar" --server.port=18084 --dp.reminder.interval-ms=500 --spring.datasource.url=jdbc:postgresql://127.0.0.1:15433/dp_dev &
 pids+=($!)
 # Run all checks against Spring and PostgreSQL only.
 for i in {1..60}; do
@@ -33,7 +38,8 @@ done
 run_browser(){
  node "scripts/$1-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
 }
-for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison}; do
+for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders}; do
  run_browser "$name"
+ if [[ "$name" == orders ]]; then backend/.venv/bin/python -u scripts/check_orders.py; fi
  if [[ "$name" == sales ]]; then backend/.venv/bin/python scripts/check_planning_exports.py; fi
 done
