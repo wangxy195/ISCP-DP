@@ -22,6 +22,7 @@ for i in {1..60}; do
 done
 (cd backend && PYTHONPATH=. .venv/bin/python tests/t11_resolve.py)
 python3 scripts/check_evidence.py
+python3 scripts/check_reports.py
 if [[ "${1:-}" == t11 ]]; then exit 0; fi
 (cd backend && exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18085) &
 pids+=($!)
