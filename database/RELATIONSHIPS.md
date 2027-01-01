@@ -4,41 +4,73 @@
 
 ```mermaid
 flowchart LR
+  dp_catalog_eligibility --> dp_catalog_parent
+  dp_catalog_eligibility --> dp_catalog_sku
+  dp_catalog_parent --> dp_evidence_set
+  dp_catalog_sku --> dp_evidence_set
   dp_consumer_receipt --> dp_mapping_outbox
   dp_cycle_entry --> dp_version_header
   dp_delivery --> dp_review
   dp_delivery_log --> dp_consumer_receipt
   dp_delivery_log --> dp_mapping_outbox
-  dp_fact_snapshot --> dp_mapping_policy
+  dp_evidence_field --> dp_evidence_set
+  dp_evidence_field --> dp_evidence_field
+  dp_export_column --> dp_evidence_set
+  dp_fact_snapshot_header --> dp_evidence_set
+  dp_fact_snapshot_header --> dp_mapping_policy_header
   dp_grant_scope --> dp_scope
-  dp_mapping_action --> dp_mapping_draft
-  dp_mapping_check --> dp_mapping_revision
-  dp_mapping_draft --> dp_product_version
-  dp_mapping_import --> dp_mapping_draft
+  dp_mapping_action_header --> dp_mapping_draft_header
+  dp_mapping_action_header --> dp_evidence_set
+  dp_mapping_action_header --> dp_evidence_set
+  dp_mapping_check_header --> dp_mapping_revision_header
+  dp_mapping_check_header --> dp_evidence_set
+  dp_mapping_draft_header --> dp_product_version
+  dp_mapping_draft_header --> dp_evidence_set
+  dp_mapping_import_header --> dp_mapping_draft_header
+  dp_mapping_import_header --> dp_evidence_set
+  dp_mapping_import_header --> dp_evidence_set
   dp_mapping_notice --> dp_mapping_task
-  dp_mapping_outbox --> dp_mapping_publication
-  dp_mapping_policy --> dp_scope
-  dp_mapping_preview --> dp_mapping_draft
-  dp_mapping_publication --> dp_mapping_task
-  dp_mapping_publication --> dp_product_version
-  dp_mapping_revision --> dp_mapping_draft
-  dp_mapping_task --> dp_mapping_draft
-  dp_mapping_task --> dp_mapping_check
-  dp_master_observation --> dp_sale_check
+  dp_mapping_outbox --> dp_mapping_publication_header
+  dp_mapping_policy_header --> dp_evidence_set
+  dp_mapping_policy_header --> dp_scope
+  dp_mapping_preview_header --> dp_mapping_draft_header
+  dp_mapping_preview_header --> dp_evidence_set
+  dp_mapping_preview_header --> dp_evidence_set
+  dp_mapping_publication_header --> dp_evidence_set
+  dp_mapping_publication_header --> dp_mapping_task
+  dp_mapping_publication_header --> dp_product_version
+  dp_mapping_revision_header --> dp_mapping_draft_header
+  dp_mapping_revision_header --> dp_evidence_set
+  dp_mapping_revision_header --> dp_evidence_set
+  dp_mapping_revision_header --> dp_evidence_set
+  dp_mapping_task --> dp_mapping_draft_header
+  dp_mapping_task --> dp_mapping_check_header
+  dp_master_observation --> dp_sale_check_header
   dp_master_observation --> dp_master_ticket
   dp_master_ticket --> dp_master_ticket
-  dp_plan_receipt --> dp_resolution
+  dp_plan_receipt --> dp_resolution_header
+  dp_product_fact --> dp_evidence_set
   dp_product_path --> dp_product_version
   dp_product_version --> dp_scope
-  dp_report_export --> dp_report_snapshot
-  dp_resolution --> dp_audit
-  dp_resolution --> dp_product_version
+  dp_report_export_header --> dp_evidence_set
+  dp_report_export_header --> dp_report_snapshot_header
+  dp_report_snapshot_header --> dp_evidence_set
+  dp_report_snapshot_header --> dp_evidence_set
+  dp_resolution_header --> dp_evidence_set
+  dp_resolution_header --> dp_evidence_set
+  dp_resolution_header --> dp_audit
+  dp_resolution_header --> dp_product_version
   dp_review --> dp_scope
-  dp_sale_action --> dp_audit
-  dp_sale_action --> dp_version_header
-  dp_sale_check --> dp_version_header
-  dp_sale_delivery --> dp_sale_event
-  dp_sale_event --> dp_version_header
+  dp_revision_path --> dp_evidence_set
+  dp_revision_substitution --> dp_evidence_set
+  dp_sale_action_header --> dp_evidence_set
+  dp_sale_action_header --> dp_audit
+  dp_sale_action_header --> dp_version_header
+  dp_sale_check_header --> dp_evidence_set
+  dp_sale_check_header --> dp_version_header
+  dp_sale_delivery --> dp_sale_event_header
+  dp_sale_event_header --> dp_evidence_set
+  dp_sale_event_header --> dp_version_header
   dp_source_registry --> dp_product_version
   dp_version_header --> dp_source_registry
   planning_audit --> dp_source_registry

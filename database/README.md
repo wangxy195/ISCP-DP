@@ -31,3 +31,13 @@ FROM planning.market_permits ORDER BY source_id, position;
 SELECT h.region,h.rev,h.state,q.object_id,q.expected,q.missing
 FROM dp.version_header h JOIN planning.quality_line q ON q.version_id=h.id;
 ```
+
+V017 由 evidence.py 在同一事务中执行 V017__evidence.sql 并迁移现有列。产品目录、路径、替代、事实和导出列使用专表。结构随业务变化的历史证据、输入、响应及报表内容由 evidence_set 和 evidence_field 按层级、顺序和标量类型保存。它们依靠外键关联，数据库通过兼容视图重建接口对象。迁移和写入时检查回读结果。V018 补充路径修改原因及来源行号。没有把 JSON 文件作为数据源。完整测试用 `bash scripts/platform_smoke.sh`，它使用独立路径和 15433 端口，需先构建 Java 应用。
+
+```sql
+SELECT table_schema, table_name, column_name
+FROM information_schema.columns JOIN information_schema.tables
+USING (table_schema,table_name)
+WHERE table_schema IN ('dp','planning') AND table_type='BASE TABLE'
+AND data_type IN ('json','jsonb');
+```

@@ -1,33 +1,11 @@
 # 本地 PostgreSQL 数据字典
 
-共 109 张物理表、764 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 118 张物理表、819 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
-本清单只统计物理存储，共 22 列。兼容视图在查询时生成的接口对象不计入。
+本清单只统计物理存储，共 0 列。兼容视图在查询时生成的接口对象不计入。
 
-- dp.fact_snapshot.facts
-- dp.mapping_action.payload
-- dp.mapping_action.result
-- dp.mapping_check.evidence
-- dp.mapping_draft.catalog
-- dp.mapping_import.report
-- dp.mapping_import.receipt
-- dp.mapping_policy.facts
-- dp.mapping_preview.payload
-- dp.mapping_preview.proposed
-- dp.mapping_publication.snapshot
-- dp.mapping_revision.paths
-- dp.mapping_revision.substitutions
-- dp.mapping_revision.payload
-- dp.report_export.fields
-- dp.report_snapshot.filters
-- dp.report_snapshot.rows
-- dp.resolution.inputs
-- dp.resolution.result
-- dp.sale_action.result
-- dp.sale_check.evidence
-- dp.sale_event.payload
 
 ## 表和字段
 
@@ -57,6 +35,58 @@
 
 - `PRIMARY KEY (request_id)`
 - `CREATE UNIQUE INDEX audit_pkey ON dp.audit USING btree (request_id)`
+
+### dp.catalog_eligibility
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|sku|text|是||产品编码|
+|ordinal|integer|是||ordinal|
+|mtm|text|否||mtm|
+
+- `PRIMARY KEY (set_id, sku, ordinal)`
+- `FOREIGN KEY (set_id, mtm) REFERENCES dp.catalog_parent(set_id, mtm)`
+- `FOREIGN KEY (set_id, sku) REFERENCES dp.catalog_sku(set_id, sku)`
+- `CREATE UNIQUE INDEX catalog_eligibility_pkey ON dp.catalog_eligibility USING btree (set_id, sku, ordinal)`
+
+### dp.catalog_parent
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|mtm|text|是||mtm|
+|family|text|否||family|
+|model_code|text|否||model code|
+|valid_from|date|否||生效日|
+|valid_to|date|否||失效日（不含）|
+
+- `PRIMARY KEY (set_id, mtm)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `CREATE UNIQUE INDEX catalog_parent_pkey ON dp.catalog_parent USING btree (set_id, mtm)`
+
+### dp.catalog_sku
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|sku|text|是||产品编码|
+|valid_from|date|否||生效日|
+|valid_to|date|否||失效日（不含）|
+|required_order|integer|否||required order|
+|color|text|否||color|
+|memory_gb|integer|否||memory gb|
+|storage_gb|integer|否||storage gb|
+
+- `PRIMARY KEY (set_id, sku)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `CREATE UNIQUE INDEX catalog_sku_pkey ON dp.catalog_sku USING btree (set_id, sku)`
 
 ### dp.consumer_receipt
 
@@ -137,7 +167,60 @@ DP-01-007 周月节奏
 - `CHECK ((status = ANY (ARRAY['queued'::text, 'failed'::text, 'acked'::text, 'suspended'::text])))`
 - `CREATE UNIQUE INDEX delivery_log_pkey ON dp.delivery_log USING btree (event_id, target, seq)`
 
-### dp.fact_snapshot
+### dp.evidence_field
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|path|text[]|是||path|
+|parent_path|text[]|否||parent path|
+|field_name|text|否||field name|
+|ordinal|integer|否||ordinal|
+|kind|text|是||kind|
+|text_value|text|否||text value|
+|number_value|numeric|否||number value|
+|boolean_value|boolean|否||boolean value|
+
+- `CHECK (((text_value IS NOT NULL) = (kind = 'string'::text)))`
+- `CHECK (((number_value IS NOT NULL) = (kind = 'number'::text)))`
+- `CHECK (((boolean_value IS NOT NULL) = (kind = 'boolean'::text)))`
+- `CHECK ((kind = ANY (ARRAY['object'::text, 'array'::text, 'null'::text, 'string'::text, 'boolean'::text, 'number'::text])))`
+- `PRIMARY KEY (set_id, path)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id) ON DELETE CASCADE`
+- `FOREIGN KEY (set_id, parent_path) REFERENCES dp.evidence_field(set_id, path) DEFERRABLE INITIALLY DEFERRED`
+- `CREATE UNIQUE INDEX evidence_field_pkey ON dp.evidence_field USING btree (set_id, path)`
+- `CREATE INDEX evidence_members ON dp.evidence_field USING btree (set_id, parent_path)`
+
+### dp.evidence_set
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|id|bigint|是|IDENTITY|记录标识|
+|origin|text|是||origin|
+|created_at|timestamp with time zone|是|clock_timestamp()|created at|
+
+- `PRIMARY KEY (id)`
+- `CREATE UNIQUE INDEX evidence_set_pkey ON dp.evidence_set USING btree (id)`
+
+### dp.export_column
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|ordinal|integer|是||ordinal|
+|field_name|text|是||field name|
+
+- `PRIMARY KEY (set_id, ordinal)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `CREATE UNIQUE INDEX export_column_pkey ON dp.export_column USING btree (set_id, ordinal)`
+
+### dp.fact_snapshot_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -146,11 +229,12 @@ DP-01-001 产品、配置映射与发布
 |model|text|是||计划范围|
 |ref|text|是||ref|
 |unit|text|是||unit|
-|facts|jsonb|是||facts|
+|facts_set_id|bigint|是||facts set id|
 
-- `FOREIGN KEY (model) REFERENCES dp.mapping_policy(model)`
+- `FOREIGN KEY (facts_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (model) REFERENCES dp.mapping_policy_header(model)`
 - `PRIMARY KEY (model, ref)`
-- `CREATE UNIQUE INDEX fact_snapshot_pkey ON dp.fact_snapshot USING btree (model, ref)`
+- `CREATE UNIQUE INDEX fact_snapshot_pkey ON dp.fact_snapshot_header USING btree (model, ref)`
 
 ### dp.grant_scope
 
@@ -171,7 +255,7 @@ DP-01-001 产品、配置映射与发布
 - `FOREIGN KEY (tenant, bu, model) REFERENCES dp.scope(tenant, bu, model)`
 - `CREATE UNIQUE INDEX grant_scope_pkey ON dp.grant_scope USING btree (actor, tenant, bu, model, role)`
 
-### dp.mapping_action
+### dp.mapping_action_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -182,17 +266,19 @@ DP-01-001 产品、配置映射与发布
 |actor|text|是||操作人|
 |action|text|是||action|
 |idem|text|是||幂等键|
-|payload|jsonb|是||消息内容|
-|result|jsonb|是||操作结果|
+|payload_set_id|bigint|是||payload set id|
+|result_set_id|bigint|是||result set id|
 |created_at|timestamp with time zone|否|now()|created at|
 
 - `UNIQUE (draft_id, actor, action, idem)`
-- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft(id)`
+- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft_header(id)`
+- `FOREIGN KEY (payload_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (result_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (request_id)`
-- `CREATE UNIQUE INDEX mapping_action_draft_id_actor_action_idem_key ON dp.mapping_action USING btree (draft_id, actor, action, idem)`
-- `CREATE UNIQUE INDEX mapping_action_pkey ON dp.mapping_action USING btree (request_id)`
+- `CREATE UNIQUE INDEX mapping_action_draft_id_actor_action_idem_key ON dp.mapping_action_header USING btree (draft_id, actor, action, idem)`
+- `CREATE UNIQUE INDEX mapping_action_pkey ON dp.mapping_action_header USING btree (request_id)`
 
-### dp.mapping_check
+### dp.mapping_check_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -203,14 +289,15 @@ DP-01-001 产品、配置映射与发布
 |rev|bigint|是||修订号|
 |content_hash|text|是||content hash|
 |generation|bigint|是||发布代次|
-|evidence|jsonb|是||检查证据|
+|evidence_set_id|bigint|是||evidence set id|
 |created_at|timestamp with time zone|否|now()|created at|
 
-- `FOREIGN KEY (draft_id, rev) REFERENCES dp.mapping_revision(draft_id, rev)`
+- `FOREIGN KEY (draft_id, rev) REFERENCES dp.mapping_revision_header(draft_id, rev)`
+- `FOREIGN KEY (evidence_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
-- `CREATE UNIQUE INDEX mapping_check_pkey ON dp.mapping_check USING btree (id)`
+- `CREATE UNIQUE INDEX mapping_check_pkey ON dp.mapping_check_header USING btree (id)`
 
-### dp.mapping_draft
+### dp.mapping_draft_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -220,18 +307,19 @@ DP-01-001 产品、配置映射与发布
 |base_id|bigint|是||base id|
 |code|text|是||业务键|
 |source_ref|text|是||来源引用|
-|catalog|jsonb|是||catalog|
+|catalog_set_id|bigint|是||catalog set id|
 |rev|bigint|是||修订号|
 |state|text|是|'draft'::text|流程状态|
 
 - `UNIQUE (base_id, code)`
 - `FOREIGN KEY (base_id) REFERENCES dp.product_version(id)`
+- `FOREIGN KEY (catalog_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
 - `CHECK ((rev > 0))`
-- `CREATE UNIQUE INDEX mapping_draft_base_id_code_key ON dp.mapping_draft USING btree (base_id, code)`
-- `CREATE UNIQUE INDEX mapping_draft_pkey ON dp.mapping_draft USING btree (id)`
+- `CREATE UNIQUE INDEX mapping_draft_base_id_code_key ON dp.mapping_draft_header USING btree (base_id, code)`
+- `CREATE UNIQUE INDEX mapping_draft_pkey ON dp.mapping_draft_header USING btree (id)`
 
-### dp.mapping_import
+### dp.mapping_import_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -250,17 +338,19 @@ DP-01-001 产品、配置映射与发布
 |created_at|timestamp with time zone|是|now()|created at|
 |started|timestamp with time zone|否||started|
 |expires_at|timestamp with time zone|否||expires at|
-|report|jsonb|否||report|
+|report_set_id|bigint|否||report set id|
 |digest|text|否||digest|
-|receipt|jsonb|否||receipt|
+|receipt_set_id|bigint|否||receipt set id|
 
 - `UNIQUE (draft_id, actor, idem)`
-- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft(id)`
+- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft_header(id)`
+- `FOREIGN KEY (receipt_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (report_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
 - `CHECK ((status = ANY (ARRAY['RECEIVED'::text, 'CHECKING'::text, 'READY'::text, 'REJECTED'::text, 'APPLIED'::text, 'EXPIRED'::text])))`
-- `CREATE INDEX import_pending ON dp.mapping_import USING btree (created_at) WHERE (status = ANY (ARRAY['RECEIVED'::text, 'CHECKING'::text]))`
-- `CREATE UNIQUE INDEX mapping_import_draft_id_actor_idem_key ON dp.mapping_import USING btree (draft_id, actor, idem)`
-- `CREATE UNIQUE INDEX mapping_import_pkey ON dp.mapping_import USING btree (id)`
+- `CREATE INDEX import_pending ON dp.mapping_import_header USING btree (created_at) WHERE (status = ANY (ARRAY['RECEIVED'::text, 'CHECKING'::text]))`
+- `CREATE UNIQUE INDEX mapping_import_draft_id_actor_idem_key ON dp.mapping_import_header USING btree (draft_id, actor, idem)`
+- `CREATE UNIQUE INDEX mapping_import_pkey ON dp.mapping_import_header USING btree (id)`
 
 ### dp.mapping_notice
 
@@ -287,11 +377,11 @@ DP-01-001 产品、配置映射与发布
 |target|text|是||目标系统|
 |status|text|是|'pending'::text|执行状态|
 
-- `FOREIGN KEY (event_id) REFERENCES dp.mapping_publication(event_id)`
+- `FOREIGN KEY (event_id) REFERENCES dp.mapping_publication_header(event_id)`
 - `PRIMARY KEY (event_id, target)`
 - `CREATE UNIQUE INDEX mapping_outbox_pkey ON dp.mapping_outbox USING btree (event_id, target)`
 
-### dp.mapping_policy
+### dp.mapping_policy_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -302,13 +392,14 @@ DP-01-001 产品、配置映射与发布
 |bu|text|是|'MBG'::text|业务单元|
 |generation|bigint|是|1|发布代次|
 |calendar|text|否||calendar|
-|facts|jsonb|是||facts|
+|facts_set_id|bigint|是||facts set id|
 
+- `FOREIGN KEY (facts_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (model)`
 - `FOREIGN KEY (tenant, bu, model) REFERENCES dp.scope(tenant, bu, model)`
-- `CREATE UNIQUE INDEX mapping_policy_pkey ON dp.mapping_policy USING btree (model)`
+- `CREATE UNIQUE INDEX mapping_policy_pkey ON dp.mapping_policy_header USING btree (model)`
 
-### dp.mapping_preview
+### dp.mapping_preview_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -318,15 +409,17 @@ DP-01-001 产品、配置映射与发布
 |draft_id|bigint|否||draft id|
 |actor|text|是||操作人|
 |rev|bigint|是||修订号|
-|payload|jsonb|是||消息内容|
-|proposed|jsonb|是||proposed|
+|payload_set_id|bigint|是||payload set id|
+|proposed_set_id|bigint|是||proposed set id|
 |expires|timestamp with time zone|是||到期时间|
 
-- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft(id)`
+- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft_header(id)`
+- `FOREIGN KEY (payload_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (proposed_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (token)`
-- `CREATE UNIQUE INDEX mapping_preview_pkey ON dp.mapping_preview USING btree (token)`
+- `CREATE UNIQUE INDEX mapping_preview_pkey ON dp.mapping_preview_header USING btree (token)`
 
-### dp.mapping_publication
+### dp.mapping_publication_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -339,20 +432,21 @@ DP-01-001 产品、配置映射与发布
 |generation|bigint|是||发布代次|
 |published_by|text|是||published by|
 |published_at|timestamp with time zone|否|now()|published at|
-|snapshot|jsonb|是||snapshot|
+|snapshot_set_id|bigint|是||snapshot set id|
 
+- `FOREIGN KEY (snapshot_set_id) REFERENCES dp.evidence_set(id)`
 - `UNIQUE (model, generation)`
 - `PRIMARY KEY (event_id)`
 - `FOREIGN KEY (task_id) REFERENCES dp.mapping_task(id)`
 - `UNIQUE (task_id)`
 - `FOREIGN KEY (version_id) REFERENCES dp.product_version(id)`
 - `UNIQUE (version_id)`
-- `CREATE UNIQUE INDEX mapping_publication_model_generation_key ON dp.mapping_publication USING btree (model, generation)`
-- `CREATE UNIQUE INDEX mapping_publication_pkey ON dp.mapping_publication USING btree (event_id)`
-- `CREATE UNIQUE INDEX mapping_publication_task_id_key ON dp.mapping_publication USING btree (task_id)`
-- `CREATE UNIQUE INDEX mapping_publication_version_id_key ON dp.mapping_publication USING btree (version_id)`
+- `CREATE UNIQUE INDEX mapping_publication_model_generation_key ON dp.mapping_publication_header USING btree (model, generation)`
+- `CREATE UNIQUE INDEX mapping_publication_pkey ON dp.mapping_publication_header USING btree (event_id)`
+- `CREATE UNIQUE INDEX mapping_publication_task_id_key ON dp.mapping_publication_header USING btree (task_id)`
+- `CREATE UNIQUE INDEX mapping_publication_version_id_key ON dp.mapping_publication_header USING btree (version_id)`
 
-### dp.mapping_revision
+### dp.mapping_revision_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -360,22 +454,25 @@ DP-01-001 产品、配置映射与发布
 |---|---|---|---|---|
 |draft_id|bigint|是||draft id|
 |rev|bigint|是||修订号|
-|paths|jsonb|是||paths|
-|substitutions|jsonb|是||substitutions|
+|paths_set_id|bigint|是||paths set id|
+|substitutions_set_id|bigint|是||substitutions set id|
 |actor|text|是||操作人|
 |action|text|是||action|
 |request_id|uuid|是||请求标识|
 |idem|text|是||幂等键|
-|payload|jsonb|是||消息内容|
+|payload_set_id|bigint|是||payload set id|
 |created_at|timestamp with time zone|否|now()|created at|
 
 - `UNIQUE (draft_id, actor, action, idem)`
-- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft(id)`
+- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft_header(id)`
+- `FOREIGN KEY (paths_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (payload_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (substitutions_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (draft_id, rev)`
 - `UNIQUE (request_id)`
-- `CREATE UNIQUE INDEX mapping_revision_draft_id_actor_action_idem_key ON dp.mapping_revision USING btree (draft_id, actor, action, idem)`
-- `CREATE UNIQUE INDEX mapping_revision_pkey ON dp.mapping_revision USING btree (draft_id, rev)`
-- `CREATE UNIQUE INDEX mapping_revision_request_id_key ON dp.mapping_revision USING btree (request_id)`
+- `CREATE UNIQUE INDEX mapping_revision_draft_id_actor_action_idem_key ON dp.mapping_revision_header USING btree (draft_id, actor, action, idem)`
+- `CREATE UNIQUE INDEX mapping_revision_pkey ON dp.mapping_revision_header USING btree (draft_id, rev)`
+- `CREATE UNIQUE INDEX mapping_revision_request_id_key ON dp.mapping_revision_header USING btree (request_id)`
 
 ### dp.mapping_task
 
@@ -399,10 +496,10 @@ DP-01-001 产品、配置映射与发布
 |decided_at|timestamp with time zone|否||decided at|
 
 - `CHECK ((owner_name <> submitter))`
-- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft(id)`
+- `FOREIGN KEY (draft_id) REFERENCES dp.mapping_draft_header(id)`
 - `UNIQUE (draft_id, round_no)`
 - `PRIMARY KEY (id)`
-- `FOREIGN KEY (report_id) REFERENCES dp.mapping_check(id)`
+- `FOREIGN KEY (report_id) REFERENCES dp.mapping_check_header(id)`
 - `UNIQUE (report_id)`
 - `CREATE UNIQUE INDEX mapping_task_draft_id_round_no_key ON dp.mapping_task USING btree (draft_id, round_no)`
 - `CREATE UNIQUE INDEX mapping_task_pkey ON dp.mapping_task USING btree (id)`
@@ -420,7 +517,7 @@ DP-10-005 共享主数据问题跟踪
 |outcome|text|是||outcome|
 |observed|timestamp with time zone|是|clock_timestamp()|observed|
 
-- `FOREIGN KEY (check_id) REFERENCES dp.sale_check(id) DEFERRABLE INITIALLY DEFERRED`
+- `FOREIGN KEY (check_id) REFERENCES dp.sale_check_header(id) DEFERRABLE INITIALLY DEFERRED`
 - `CHECK ((outcome = ANY (ARRAY['OPEN'::text, 'RETEST_OK'::text])))`
 - `PRIMARY KEY (ticket_id, check_id)`
 - `FOREIGN KEY (ticket_id) REFERENCES dp.master_ticket(id)`
@@ -459,10 +556,27 @@ DP-01-001 产品、配置映射与发布
 |created_at|timestamp with time zone|是|clock_timestamp()|created at|
 
 - `PRIMARY KEY (model, batch)`
-- `FOREIGN KEY (request_id) REFERENCES dp.resolution(request_id)`
+- `FOREIGN KEY (request_id) REFERENCES dp.resolution_header(request_id)`
 - `UNIQUE (request_id)`
 - `CREATE UNIQUE INDEX plan_receipt_pkey ON dp.plan_receipt USING btree (model, batch)`
 - `CREATE UNIQUE INDEX plan_receipt_request_id_key ON dp.plan_receipt USING btree (request_id)`
+
+### dp.product_fact
+
+DP-01-001 产品、配置映射与发布
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|ordinal|integer|是||ordinal|
+|id|text|是||记录标识|
+|sku|text|是||产品编码|
+|day|date|是||业务日期|
+|qty|numeric|是||qty|
+
+- `PRIMARY KEY (set_id, ordinal)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `CREATE UNIQUE INDEX product_fact_pkey ON dp.product_fact USING btree (set_id, ordinal)`
 
 ### dp.product_path
 
@@ -511,7 +625,7 @@ DP-01-001 产品、配置映射与发布
 - `CREATE UNIQUE INDEX product_version_pkey ON dp.product_version USING btree (id)`
 - `CREATE UNIQUE INDEX product_version_tenant_bu_model_version_code_key ON dp.product_version USING btree (tenant, bu, model, version_code)`
 
-### dp.report_export
+### dp.report_export_header
 
 T10 与 S02 报表、导出
 
@@ -519,15 +633,16 @@ T10 与 S02 报表、导出
 |---|---|---|---|---|
 |id|uuid|是||记录标识|
 |report_id|uuid|否||报告标识|
-|fields|jsonb|是||fields|
+|fields_set_id|bigint|是||fields set id|
 |checksum|text|是||checksum|
 |expires_at|timestamp with time zone|否|(clock_timestamp() + '24:00:00'::interval)|expires at|
 
+- `FOREIGN KEY (fields_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
-- `FOREIGN KEY (report_id) REFERENCES dp.report_snapshot(id)`
-- `CREATE UNIQUE INDEX report_export_pkey ON dp.report_export USING btree (id)`
+- `FOREIGN KEY (report_id) REFERENCES dp.report_snapshot_header(id)`
+- `CREATE UNIQUE INDEX report_export_pkey ON dp.report_export_header USING btree (id)`
 
-### dp.report_snapshot
+### dp.report_snapshot_header
 
 T10 与 S02 报表、导出
 
@@ -539,17 +654,19 @@ T10 与 S02 报表、导出
 |kind|text|是||kind|
 |needs_quantity|boolean|是||needs quantity|
 |needs_file|boolean|是||needs file|
-|filters|jsonb|是||filters|
-|rows|jsonb|是||报告行|
+|filters_set_id|bigint|是||filters set id|
+|rows_set_id|bigint|是||rows set id|
 |created_at|timestamp with time zone|否|clock_timestamp()|created at|
 |region|text|否||功能分区及区域|
 |idem|text|否||幂等键|
 
+- `FOREIGN KEY (filters_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (rows_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
-- `CREATE UNIQUE INDEX report_request_scope ON dp.report_snapshot USING btree (model, region, actor, idem) WHERE (idem IS NOT NULL)`
-- `CREATE UNIQUE INDEX report_snapshot_pkey ON dp.report_snapshot USING btree (id)`
+- `CREATE UNIQUE INDEX report_request_scope ON dp.report_snapshot_header USING btree (model, region, actor, idem) WHERE (idem IS NOT NULL)`
+- `CREATE UNIQUE INDEX report_snapshot_pkey ON dp.report_snapshot_header USING btree (id)`
 
-### dp.resolution
+### dp.resolution_header
 
 DP-01-001 产品、配置映射与发布
 
@@ -559,14 +676,16 @@ DP-01-001 产品、配置映射与发布
 |version_id|bigint|是||版本标识|
 |actor|text|是||操作人|
 |batch|text|否||batch|
-|inputs|jsonb|是||inputs|
-|result|jsonb|是||操作结果|
+|inputs_set_id|bigint|是||inputs set id|
+|result_set_id|bigint|是||result set id|
 |created_at|timestamp with time zone|是|clock_timestamp()|created at|
 
+- `FOREIGN KEY (inputs_set_id) REFERENCES dp.evidence_set(id)`
+- `FOREIGN KEY (result_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (request_id)`
 - `FOREIGN KEY (request_id) REFERENCES dp.audit(request_id)`
 - `FOREIGN KEY (version_id) REFERENCES dp.product_version(id)`
-- `CREATE UNIQUE INDEX resolution_pkey ON dp.resolution USING btree (request_id)`
+- `CREATE UNIQUE INDEX resolution_pkey ON dp.resolution_header USING btree (request_id)`
 
 ### dp.review
 
@@ -590,6 +709,48 @@ DP-01-001 产品、配置映射与发布
 - `FOREIGN KEY (tenant, bu, model) REFERENCES dp.scope(tenant, bu, model)`
 - `CREATE UNIQUE INDEX review_pkey ON dp.review USING btree (id)`
 
+### dp.revision_path
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|ordinal|integer|是||ordinal|
+|path_id|text|是||path id|
+|sku|text|是||产品编码|
+|mtm|text|是||mtm|
+|valid_from|date|是||生效日|
+|valid_to|date|是||失效日（不含）|
+|reason|text|否||reason|
+|source_row|integer|否||source row|
+
+- `CHECK ((valid_from < valid_to))`
+- `PRIMARY KEY (set_id, ordinal)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `UNIQUE (set_id, path_id)`
+- `CREATE UNIQUE INDEX revision_path_pkey ON dp.revision_path USING btree (set_id, ordinal)`
+- `CREATE UNIQUE INDEX revision_path_set_id_path_id_key ON dp.revision_path USING btree (set_id, path_id)`
+
+### dp.revision_substitution
+
+平台基础、授权、审批和审计
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|set_id|bigint|是||set id|
+|ordinal|integer|是||ordinal|
+|from_sku|text|是||from sku|
+|to_sku|text|是||to sku|
+|valid_from|date|是||生效日|
+|valid_to|date|是||失效日（不含）|
+|approval_ref|text|是||approval ref|
+
+- `CHECK ((valid_from < valid_to))`
+- `PRIMARY KEY (set_id, ordinal)`
+- `FOREIGN KEY (set_id) REFERENCES dp.evidence_set(id)`
+- `CREATE UNIQUE INDEX revision_substitution_pkey ON dp.revision_substitution USING btree (set_id, ordinal)`
+
 ### dp.sale_access
 
 S02 共享来源与流程
@@ -606,7 +767,7 @@ S02 共享来源与流程
 - `PRIMARY KEY (model, region, actor)`
 - `CREATE UNIQUE INDEX sale_access_pkey ON dp.sale_access USING btree (model, region, actor)`
 
-### dp.sale_action
+### dp.sale_action_header
 
 S02 共享来源与流程
 
@@ -620,18 +781,19 @@ S02 共享来源与流程
 |idem|text|否||幂等键|
 |fingerprint|text|否||fingerprint|
 |version_id|uuid|否||版本标识|
-|result|jsonb|是||操作结果|
+|result_set_id|bigint|是||result set id|
 |note|text|否||note|
 |created|timestamp with time zone|否|clock_timestamp()|创建时刻|
 
+- `FOREIGN KEY (result_set_id) REFERENCES dp.evidence_set(id)`
 - `UNIQUE (model, region, actor, idem)`
 - `PRIMARY KEY (request_id)`
 - `FOREIGN KEY (request_id) REFERENCES dp.audit(request_id)`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
-- `CREATE UNIQUE INDEX sale_action_model_region_actor_idem_key ON dp.sale_action USING btree (model, region, actor, idem)`
-- `CREATE UNIQUE INDEX sale_action_pkey ON dp.sale_action USING btree (request_id)`
+- `CREATE UNIQUE INDEX sale_action_model_region_actor_idem_key ON dp.sale_action_header USING btree (model, region, actor, idem)`
+- `CREATE UNIQUE INDEX sale_action_pkey ON dp.sale_action_header USING btree (request_id)`
 
-### dp.sale_check
+### dp.sale_check_header
 
 S02 共享来源与流程
 
@@ -640,12 +802,13 @@ S02 共享来源与流程
 |id|uuid|是||记录标识|
 |version_id|uuid|否||版本标识|
 |rev|integer|是||修订号|
-|evidence|jsonb|是||检查证据|
+|evidence_set_id|bigint|是||evidence set id|
 |created|timestamp with time zone|否|clock_timestamp()|创建时刻|
 
+- `FOREIGN KEY (evidence_set_id) REFERENCES dp.evidence_set(id)`
 - `PRIMARY KEY (id)`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
-- `CREATE UNIQUE INDEX sale_check_pkey ON dp.sale_check USING btree (id)`
+- `CREATE UNIQUE INDEX sale_check_pkey ON dp.sale_check_header USING btree (id)`
 
 ### dp.sale_delivery
 
@@ -659,11 +822,11 @@ S02 共享来源与流程
 |status|text|否||执行状态|
 |created|timestamp with time zone|否|clock_timestamp()|创建时刻|
 
-- `FOREIGN KEY (event_id) REFERENCES dp.sale_event(id)`
+- `FOREIGN KEY (event_id) REFERENCES dp.sale_event_header(id)`
 - `PRIMARY KEY (event_id, target, seq)`
 - `CREATE UNIQUE INDEX sale_delivery_pkey ON dp.sale_delivery USING btree (event_id, target, seq)`
 
-### dp.sale_event
+### dp.sale_event_header
 
 S02 共享来源与流程
 
@@ -674,16 +837,17 @@ S02 共享来源与流程
 |model|text|否||计划范围|
 |region|text|否||功能分区及区域|
 |generation|integer|否||发布代次|
-|payload|jsonb|是||消息内容|
+|payload_set_id|bigint|是||payload set id|
 |created|timestamp with time zone|否|clock_timestamp()|创建时刻|
 
+- `FOREIGN KEY (payload_set_id) REFERENCES dp.evidence_set(id)`
 - `UNIQUE (model, region, generation)`
 - `PRIMARY KEY (id)`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
 - `UNIQUE (version_id)`
-- `CREATE UNIQUE INDEX sale_event_model_region_generation_key ON dp.sale_event USING btree (model, region, generation)`
-- `CREATE UNIQUE INDEX sale_event_pkey ON dp.sale_event USING btree (id)`
-- `CREATE UNIQUE INDEX sale_event_version_id_key ON dp.sale_event USING btree (version_id)`
+- `CREATE UNIQUE INDEX sale_event_model_region_generation_key ON dp.sale_event_header USING btree (model, region, generation)`
+- `CREATE UNIQUE INDEX sale_event_pkey ON dp.sale_event_header USING btree (id)`
+- `CREATE UNIQUE INDEX sale_event_version_id_key ON dp.sale_event_header USING btree (version_id)`
 
 ### dp.sale_notice
 
