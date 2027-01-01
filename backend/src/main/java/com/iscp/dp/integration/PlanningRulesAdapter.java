@@ -28,10 +28,10 @@ class PlanningRulesAdapter {
         origin="http://127.0.0.1:"+port;
     }
 
-    @RequestMapping("/api/dp/v1/**")
+    @RequestMapping("/api/dp/v1/features/**")
     void handle(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String path=request.getRequestURI();
-        if (!path.startsWith("/api/dp/v1/")) {
+        if (!path.startsWith("/api/dp/v1/features/")) {
             response.sendError(404);
             return;
         }

@@ -24,17 +24,32 @@ done
 python3 scripts/check_evidence.py
 python3 scripts/check_reports.py
 if [[ "${1:-}" == t11 ]]; then exit 0; fi
+(cd frontend && exec node_modules/.bin/vite --bypass-lock --host 127.0.0.1 --port 15174 --strictPort) &
+pids+=($!)
+for i in {1..50}; do
+ curl -sf http://127.0.0.1:15174/ >/dev/null && break
+ sleep .5
+done
+run_browser(){
+ node "scripts/$1-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
+}
+remaining=()
+for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison}; do
+ case "$name" in
+  t06|t07|t08|t09) run_browser "$name" ;;
+  *) remaining+=("$name") ;;
+ esac
+done
+if [[ ${#remaining[@]} == 0 ]]; then exit 0; fi
 (cd backend && exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18085) &
 pids+=($!)
 (cd backend && exec .venv/bin/python -m app.worker) &
-pids+=($!)
-(cd frontend && exec node_modules/.bin/vite --bypass-lock --host 127.0.0.1 --port 15174 --strictPort) &
 pids+=($!)
 for i in {1..50};do
  for pid in "${pids[@]}"; do kill -0 "$pid"; done
  if curl -sf "$DP_JAVA_URL/api/dp/v1/health" && curl -sf "$DP_RULES_URL/api/dp/v1/health";then break;fi
  sleep .5
 done
-for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison};do
- node "scripts/$name-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
+for name in "${remaining[@]}"; do
+ run_browser "$name"
 done
