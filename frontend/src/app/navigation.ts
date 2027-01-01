@@ -1,3 +1,4 @@
+import {Independent} from '../features/DP-02/DP-02-004/independent/Dp02004Page'
 import {Orders} from '../features/DP-02/DP-02-001/orders/Dp02001Page'
 import type {Component} from 'vue'
 import {defineStore} from 'pinia'
@@ -45,6 +46,7 @@ export const pages = [
   page(2,'audit','业务审计',BusinessAudit),
   page(2,'quality','主数据校验',MasterQuality),
   page(3,'orders','订单与出货接入',Orders),
+  page(3,'independent','独立需求导入',Independent),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

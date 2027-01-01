@@ -12,7 +12,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
                              boolean valid,String hash,PlanningSource upstream) {
     private static final JsonMapper JSON=JsonMapper.builder().build();
     private static final Map<String,String> PARENTS=Map.ofEntries(
-        Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
+        Map.entry("independent","demand:"),Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
         Map.entry("handover","customer:"),Map.entry("calendar",""),Map.entry("cycle","calendar:"),
         Map.entry("freeze","cycle:"),Map.entry("template","freeze:"),Map.entry("submission","cycle:"),
         Map.entry("comparison","freeze:"),Map.entry("audit","comparison:"));
@@ -66,7 +66,9 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'orders:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'independent:%' THEN
+                    (SELECT (to_jsonb(i)-'source_id')::text FROM planning.independent_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'orders:%' THEN
                     (SELECT (to_jsonb(o)-'source_id')::text FROM planning.orders_source o WHERE o.source_id=s.id)
                     ELSE s.config::text END AS config,
                     s.active AND s.expires>now() AND s.available<=now() AS valid,
@@ -101,6 +103,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
                     cutoff(cfg,kind);
                     hash=digest("DEMO-01",id,product,snapshot,cfg,start,end,parent.hash);
                 }
+                if (kind.equals("independent")) valid&=cfg.path("unit").equals(parent.config.path("base_unit"));
                 if (kind.equals("orders")) valid&="订单".equals(parent.config.path("types").path("ORDER").asString(""))
                     && cfg.path("unit").equals(parent.config.path("base_unit"));
                 if (kind.equals("demand")) valid&="DP-02-004".equals(parent.config.path("producer").asString(""));

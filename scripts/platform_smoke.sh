@@ -38,8 +38,9 @@ done
 run_browser(){
  node "scripts/$1-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
 }
-for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders}; do
+for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders independent}; do
  run_browser "$name"
+ if [[ "$name" == independent ]]; then backend/.venv/bin/python -u scripts/check_independent.py; fi
  if [[ "$name" == orders ]]; then backend/.venv/bin/python -u scripts/check_orders.py; fi
  if [[ "$name" == sales ]]; then backend/.venv/bin/python scripts/check_planning_exports.py; fi
 done

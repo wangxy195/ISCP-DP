@@ -47,6 +47,29 @@ public abstract class CheckController extends PublishedController {
         });
     }
 
+    @Override protected ObjectNode execute(Context c,String op,int rev,ObjectNode body,UUID request) {
+        if ("save".equals(op) && body.path("incremental").asBoolean(false)) {
+            ensure(body.hasNonNull("lines") && !body.get("lines").isEmpty(),"E102");
+            var combined=JSON.createArrayNode();
+            if(body.hasNonNull("version_id")) {
+                combined.addAll((ArrayNode)version(c,UUID.fromString(body.get("version_id").asString())).path("doc").get("lines"));
+            } else {
+                var prior=db.queryForList("""
+                    SELECT (v.doc->'lines')::text FROM dp.sale_event e JOIN dp.sale_version v ON v.id=e.version_id
+                    WHERE e.model=? AND e.region=? ORDER BY e.generation DESC LIMIT 1
+                    """,String.class,c.scope(),c.region());
+                if(!prior.isEmpty()) combined.addAll((ArrayNode)JSON.readTree(prior.getFirst()));
+            }
+            var seen=new HashSet<JsonNode>();
+            combined.forEach(seen::add);
+            for(var line:body.get("lines")) if(seen.add(line)) combined.add(line);
+            ensure(combined.size()<=10000,"E109");
+            body=body.deepCopy();
+            body.set("lines",combined);
+        }
+        return super.execute(c,op,rev,body,request);
+    }
+
     public String namespace() { return prefix; }
 
     public void complete(ObjectNode v) {
@@ -61,7 +84,7 @@ public abstract class CheckController extends PublishedController {
             var source=new PlanningSource.Reader(db,scope).get(region,v.get("source_id").asString());
             ensure(source.valid() && source.hash().equals(doc.get("source_hash").asString()),"E105");
             JsonNode prior=JSON.createArrayNode();
-            if (Set.of("submission:","template:","freeze:").contains(prefix)) {
+            if (Set.of("submission:","template:","freeze:","independent:").contains(prefix)) {
                 var old=db.queryForList("""
                     SELECT (c.evidence->'rows')::text FROM dp.sale_event e JOIN dp.sale_check c
                     ON c.id=(e.payload->>'report_id')::uuid WHERE e.model=? AND e.region=? AND e.generation=?

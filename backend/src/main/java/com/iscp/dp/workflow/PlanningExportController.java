@@ -39,6 +39,10 @@ public abstract class PlanningExportController extends PlanningReportController 
         result.putNull("version_id").putNull("report").putNull("day").putNull("check_id").putNull("as_at");
         for (String key:TEXT) result.put(key,"");
         for (String key:FLAGS) result.put(key,false);
+        if (prefix.equals("independent:")) {
+            for (String key:List.of("source_line","product_code","customer_code","demand_week")) result.put(key,"");
+            result.put("derived_only",false);
+        }
         for (var entry:body.properties()) {
             String key=entry.getKey();
             var value=entry.getValue();

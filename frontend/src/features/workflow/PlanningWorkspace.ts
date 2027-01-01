@@ -1,3 +1,4 @@
+import {independentDemo,independentHeader,independentInputs,independentProof,type IndependentProof} from '../DP-02/DP-02-004/independent/Dp02004Independent'
 import {orderDemo,orderHeader,orderInputs,orderProof,type OrderProof} from '../DP-02/DP-02-001/orders/Dp02001Orders'
 import {channelDemo,type ChannelProof} from '../DP-01/DP-01-003/channel/Dp01003Channels'
 import {saleDemo} from '../DP-01/DP-01-002/salesregion/Dp01002Sales'
@@ -16,11 +17,11 @@ import {defineComponent,h,onMounted,onUnmounted,ref,type VNodeChild} from 'vue'
 import './PlanningWorkspace.css'
 
 type Line=Record<string,string>
-type Row=OrderProof&QualityProof&AuditProof&ComparisonProof&SubmissionProof&TemplateProof&FreezeProof&CycleProof&CalendarProof&HandoverProof&DemandProof&CustomerProof&ChannelProof&{country:string;row:number;sku:string;region:string;day:string;first:string;last:string;source_ref:string;result_value:string;rule:string;
+type Row=IndependentProof&OrderProof&QualityProof&AuditProof&ComparisonProof&SubmissionProof&TemplateProof&FreezeProof&CycleProof&CalendarProof&HandoverProof&DemandProof&CustomerProof&ChannelProof&{country:string;row:number;sku:string;region:string;day:string;first:string;last:string;source_ref:string;result_value:string;rule:string;
  code:string;field:string;reason:string;dc:string;channel:string;product_version:string;snapshot:string;previous?:string;
  raw:Line;path?:string[]|{family:string;model_code:string;mtm:string};permit?:{start:string;end:string;allow:boolean;sku:string}}
 type Target={release_id?:string;payload_digest?:string;receipt?:string;retry_seq?:number;target:string;status:string;seq:number;created:string}
-type Report={negative_count?:number;blocked?:boolean;missing_count?:number|null;inherited_count?:number|null;task_count?:number|null;overlap_count?:number;escalations?:{target:string;row:number;reason:string}[];requires_mbg?:boolean;override_conflicts?:number;restricted_count?:number;impact?:{unit:string;batch:string}[];overdue_count?:number;as_at?:string;unassigned_days?:number;orphan_count?:number;unknown_count?:number;groups?:{group_id:string;period:string;coverage:number|null;quantity:string|null;unit:string}[];partial?:boolean;conflicts?:number;unassigned?:number;rows:Row[];rate:number|null;passed:number;checked:number;errors:number;banned:number|null;total:number;
+type Report={derived_count?:number|null;negative_count?:number;blocked?:boolean;missing_count?:number|null;inherited_count?:number|null;task_count?:number|null;overlap_count?:number;escalations?:{target:string;row:number;reason:string}[];requires_mbg?:boolean;override_conflicts?:number;restricted_count?:number;impact?:{unit:string;batch:string}[];overdue_count?:number;as_at?:string;unassigned_days?:number;orphan_count?:number;unknown_count?:number;groups?:{group_id:string;period:string;coverage:number|null;quantity:string|null;unit:string}[];partial?:boolean;conflicts?:number;unassigned?:number;rows:Row[];rate:number|null;passed:number;checked:number;errors:number;banned:number|null;total:number;
  completed:number;duplicates:number;failure?:{code:string}}
 type Task={mbg_confirmation?:{actor:string;report_id:string;rev:number};id:string;rev:number;round:number;owner:string;due:string;note:string;submitter:string}
 type Version={id:string;rev:number;state:string;source_id:string}
@@ -40,15 +41,16 @@ const time=(x:string)=>new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shangh
 const table=(head:string[],rows:VNodeChild[][])=>h('div',{class:'table'},h('table',[
  h('thead',h('tr',head.map(x=>h('th',x)))),h('tbody',rows.map(row=>h('tr',row.map(x=>h('td',[x])))))
 ]))
-export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
- const orders=kind==='orders',channel=kind==='channel',customer=kind==='customer',demand=kind==='demand',handover=kind==='handover',calendar=kind==='calendar',cycle=kind==='cycle',freeze=kind==='freeze',templates=kind==='templates',submission=kind==='submission',comparison=kind==='comparison',audit=kind==='audit',quality=kind==='quality'
+export function configuration(feature:string,kind:'independent'|'orders'|'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
+ const independent=kind==='independent',orders=kind==='orders',signals=independent||orders
+ const channel=kind==='channel',customer=kind==='customer',demand=kind==='demand',handover=kind==='handover',calendar=kind==='calendar',cycle=kind==='cycle',freeze=kind==='freeze',templates=kind==='templates',submission=kind==='submission',comparison=kind==='comparison',audit=kind==='audit',quality=kind==='quality'
  const participants={u1:'U1 · 原岗',u2:'U2 · 接任',u3:'U3 · 申请人',u4:'U4 · 独立审批人'}
- const pageLabels=orders?[...tabs.slice(0,5),'来源对账','信号差异','入账追踪']:quality?[...tabs.slice(0,5),'异常覆盖','风险变化','处置时效']:audit||comparison?[...tabs.slice(0,5),'发布校验','版本差异','执行跟踪']:tabs
- const personas=orders?{...labels,editor:'数据专员'}:quality?{...labels,editor:'需求计划员',reviewer:'计划主管 A',reviewer2:'计划主管 B'}:audit||comparison?{...labels,editor:'发布专员',reviewer:'发布负责人 A',reviewer2:'发布负责人 B'}:handover?{...labels,...participants}:customer?{...labels,manager:'客户经理 · 子户甲'}:labels
- const exceptionKey=orders?'negative_only':quality?'missing_only':audit?'missing_only':comparison?'inherited_only':submission?'overlap_only':templates?'override_only':freeze?'restricted_only':cycle?'late_only':handover?'orphan_only':demand?'unknown_only':customer?'conflicts_only':'unassigned_only'
- const demo=orders?orderDemo:quality?qualityDemo:audit?auditDemo:comparison?comparisonDemo:submission?submissionDemo:templates?templateDemo:freeze?freezeDemo:cycle?cycleDemo:calendar?calendarDemo:handover?handoverDemo:demand?demandDemo:customer?customerDemo:channel?channelDemo:saleDemo
- const dimension=orders?'order_no':quality?'master_version':audit?'object_id':comparison?'parent_version':submission?'level_id':templates?'template_id':freeze?'version_type':cycle?'bu':calendar?'location':handover?'post':demand?'measure_kind':customer?'group_id':channel?'channel_id':'sku'
- const choices=orders?[['','全部']]:quality?[['','全部'],['V08','V08']]:audit?[['','全部'],['PLAN','PLAN']]:comparison?[['','全部'],['V01','V01'],['V02','V02']]:submission?[['','全部'],['MODEL','机型'],['CUSTOMER','客户']]:templates?[['','全部'],['STANDARD','常规'],['PCG','PCG 专属']]:freeze?[['','全部'],['工作版','工作版'],['发布版','发布版'],['已确认','已确认']]:cycle?[['','全部'],['MBG','MBG']]:calendar?[['','全部'],['DC-CN','DC-CN'],['DC-SG','DC-SG']]:handover?[['','全部'],['PLAN','PLAN'],...Array.from({length:60},(_,i)=>['PLAN-'+(i+2),'PLAN-'+(i+2)])]:demand?[['','全部'],['总量','总量'],['增量','增量'],['参考','参考'],['订单','订单']]:customer?[['','全部'],['G0','G0'],['G1','G1'],['G2','G2']]:channel?[['','全部'],['EC','电商'],['DS','分销'],['OP','运营商']]:[['','全部'],['K01','K01'],['K02','K02']]
+ const pageLabels=signals?[...tabs.slice(0,5),'来源对账','信号差异','入账追踪']:quality?[...tabs.slice(0,5),'异常覆盖','风险变化','处置时效']:audit||comparison?[...tabs.slice(0,5),'发布校验','版本差异','执行跟踪']:tabs
+ const personas=signals?{...labels,editor:'数据专员'}:quality?{...labels,editor:'需求计划员',reviewer:'计划主管 A',reviewer2:'计划主管 B'}:audit||comparison?{...labels,editor:'发布专员',reviewer:'发布负责人 A',reviewer2:'发布负责人 B'}:handover?{...labels,...participants}:customer?{...labels,manager:'客户经理 · 子户甲'}:labels
+ const exceptionKey=independent?'derived_only':orders?'negative_only':quality?'missing_only':audit?'missing_only':comparison?'inherited_only':submission?'overlap_only':templates?'override_only':freeze?'restricted_only':cycle?'late_only':handover?'orphan_only':demand?'unknown_only':customer?'conflicts_only':'unassigned_only'
+ const demo=independent?independentDemo:orders?orderDemo:quality?qualityDemo:audit?auditDemo:comparison?comparisonDemo:submission?submissionDemo:templates?templateDemo:freeze?freezeDemo:cycle?cycleDemo:calendar?calendarDemo:handover?handoverDemo:demand?demandDemo:customer?customerDemo:channel?channelDemo:saleDemo
+ const dimension=independent?'source_line':orders?'order_no':quality?'master_version':audit?'object_id':comparison?'parent_version':submission?'level_id':templates?'template_id':freeze?'version_type':cycle?'bu':calendar?'location':handover?'post':demand?'measure_kind':customer?'group_id':channel?'channel_id':'sku'
+ const choices=signals?[['','全部']]:quality?[['','全部'],['V08','V08']]:audit?[['','全部'],['PLAN','PLAN']]:comparison?[['','全部'],['V01','V01'],['V02','V02']]:submission?[['','全部'],['MODEL','机型'],['CUSTOMER','客户']]:templates?[['','全部'],['STANDARD','常规'],['PCG','PCG 专属']]:freeze?[['','全部'],['工作版','工作版'],['发布版','发布版'],['已确认','已确认']]:cycle?[['','全部'],['MBG','MBG']]:calendar?[['','全部'],['DC-CN','DC-CN'],['DC-SG','DC-SG']]:handover?[['','全部'],['PLAN','PLAN'],...Array.from({length:60},(_,i)=>['PLAN-'+(i+2),'PLAN-'+(i+2)])]:demand?[['','全部'],['总量','总量'],['增量','增量'],['参考','参考'],['订单','订单']]:customer?[['','全部'],['G0','G0'],['G1','G1'],['G2','G2']]:channel?[['','全部'],['EC','电商'],['DS','分销'],['OP','运营商']]:[['','全部'],['K01','K01'],['K02','K02']]
  return defineComponent({
  setup(_,{expose}){
   const inbox=ref<{post:string;data_scope:string;tasks:HandoverProof['tasks']}>(),inboxPost=ref('PLAN')
@@ -63,10 +65,11 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
   const mbgConfirm=ref(false)
   const chain=ref<AuditHistory>(),historyFilter=ref('')
   const incremental=ref(false)
-  const orderKeys=()=>({line_no:'',delivery_batch:''})
+  const signalLabels:Record<string,string>=independent?{product_code:'产品',customer_code:'客户',demand_week:'需求周'}:{line_no:'订单行',delivery_batch:'交付批次'}
+  const orderKeys=():Record<string,string>=>Object.fromEntries(Object.keys(signalLabels).map(k=>[k,'']))
   const orderQuery=ref(orderKeys()),orderReport=ref(orderKeys())
   function orderFields(fields:ReturnType<typeof orderKeys>){
-   return (['line_no','delivery_batch'] as const).map((k,i)=>orderFilter(i?'交付批次筛选':'订单行筛选',fields[k],x=>fields[k]=x))
+   return Object.keys(signalLabels).map(k=>orderFilter(signalLabels[k]+'筛选',fields[k],x=>fields[k]=x))
   }
   function orderFilter(label:string,current:string,apply:(s:string)=>void){
    return h('label',[label,h('input',{'aria-label':label,size:12,value:current,onChange:(e:Event)=>{apply(value(e));offset.value=0;load()}})])
@@ -206,7 +209,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      if(day.value)q.set('day',day.value)
      if(querySku.value)q.set(dimension,querySku.value)
      if((channel||customer)&&transaction.value)q.set(customer?'sold_to_id':'transaction_line',transaction.value)
-     if(orders)narrow(q,orderQuery.value)
+     if(signals)narrow(q,orderQuery.value)
      if(quality)narrow(q,qualityQuery.value)
      if(audit)narrow(q,auditQuery.value)
      if(comparison)narrow(q,comparisonQuery.value)
@@ -218,7 +221,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      if(demand)narrow(q,queryKeys.value)
     }
     if(focus.value==='errors'){
-     if(orders)narrow(q,orderReport.value)
+     if(signals)narrow(q,orderReport.value)
      if(quality)narrow(q,qualityReport.value)
      if(audit)narrow(q,auditReport.value)
      if(comparison)narrow(q,comparisonReport.value)
@@ -259,7 +262,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      }else if(page.value>=5&&(v.report_id||page.value===7)){
       if(page.value!==7){
        args.set(dimension,filter.value)
-       if(orders)narrow(args,orderReport.value)
+       if(signals)narrow(args,orderReport.value)
      if(quality)narrow(args,qualityReport.value)
        if(audit)narrow(args,auditReport.value)
        if(comparison)narrow(args,comparisonReport.value)
@@ -337,7 +340,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
   }
   async function download(){
    const f={version_id:version.value,check_id:page.value===7?null:view.value?.report_id,report:'0'+(page.value-4),[dimension]:page.value===7?'':filter.value,
-    ...(orders&&page.value!==7?orderReport.value:{}),
+    ...(signals&&page.value!==7?orderReport.value:{}),
     ...(quality&&page.value!==7?qualityReport.value:{}),
     ...(audit&&page.value!==7?auditReport.value:{}),
     ...(comparison&&page.value!==7?comparisonReport.value:{}),
@@ -348,7 +351,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
     ...(calendar&&page.value!==7?calReport.value:{}),
     ...(demand&&page.value!==7?reportKeys.value:{}),
     ...(customer?{period:page.value===7?'':reportDay.value,conflicts_only:page.value===6&&exceptions.value}:{}),
-    ...((orders||channel||demand||handover||calendar||cycle||freeze||templates||submission||comparison||audit||quality)?{day:page.value!==7&&reportDay.value||null,[exceptionKey]:page.value===6&&exceptions.value}:{}),
+    ...((signals||channel||demand||handover||calendar||cycle||freeze||templates||submission||comparison||audit||quality)?{day:page.value!==7&&reportDay.value||null,[exceptionKey]:page.value===6&&exceptions.value}:{}),
     as_at:cycle&&page.value===6?report.value?.as_at:page.value===7&&cutoff.value?cutoff.value+':00+08:00':null}
    const x=await (await request('exports',f)).json()
    const a=document.createElement('a')
@@ -363,9 +366,10 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
     fileLines.value=undefined;preview.value=undefined
     const lines=(await file.text()).trimEnd().split(/\r?\n/)
     const header=lines.shift()!.replace(/^\uFEFF/,'')
-    if(orders&&header===orderHeader){
+    const simple=independent&&header==='source_ref,business_date,k01,k02,k03,k04,x01,x02,x03'
+    if(signals&&(simple||header===(independent?independentHeader:orderHeader))){
      if(!lines.length||lines.length>10000)throw Error('请选择 1 至 10,000 行')
-     const keys=orderHeader.split(',')
+     const keys=simple?independentHeader.split(',').slice(0,9):header.split(',')
      fileLines.value=lines.map((line,i)=>{
       const values=line.split(',')
       if(values.length!==keys.length||line.includes('"'))throw Error('请核对第 '+(i+2)+' 行的列数和引号')
@@ -374,6 +378,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      changed.value=true;preview.value=undefined
      return
     }
+    if(independent)throw Error('请选择九列模板或独立需求扩展模板')
     if(kind!=='sales'){
      if(header!=='source_ref,business_date,k01,k02,k03,x01,x02,x03'||!lines.length||lines.length>10000)throw Error('请选择八列模板，最多 10,000 行')
      fileLines.value=lines.map(line=>{
@@ -400,6 +405,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
    h('select',{value:current,'aria-label':label,disabled:busy.value||disabled,onChange:(e:Event)=>set(value(e))},opts.map(([k,t])=>h('option',{value:k},t)))])
   const options=(xs:string[])=>xs.map(x=>[x,x])
   function proof(r:Row){
+   if(independent)return independentProof(r)
    if(orders)return orderProof(r)
    if(quality)return qualityProof(r)
    if(audit)return auditProof(r)
@@ -452,17 +458,17 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
    const src=v.sources?.find(s=>s.id===sourceId.value)??v.sources?.[0]
    if(!src)return [h('p','当前身份仅可查询已确认版本')]
    const cfg=src.config,r=input.value
-   const save=(lines:Line[])=>execute('save',{source_id:src.id,lines,...(orders?{incremental:incremental.value}:{}),
+   const save=(lines:Line[])=>execute('save',{source_id:src.id,lines,...(signals?{incremental:incremental.value}:{}),
     ...(comparison?{edit_leaf:!fileLines.value&&!!v.id&&v.state!=='CONFIRMED'&&src.id===v.source_id}:{})})
    return [
-    ...(orders?[
-     select('订单截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
+    ...(signals?[
+     select(independent?'需求截面':'订单截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
       sourceId.value=x;update('source_ref',r.source_ref)
      }),
-     orderInputs(r,update,busy.value||pending.value),
+     (independent?independentInputs:orderInputs)(r,update,busy.value||pending.value),
      h('label',[h('input',{type:'checkbox',checked:incremental.value,onChange:(e:Event)=>incremental.value=(e.target as HTMLInputElement).checked}),'增量追加至当前候选或上次确认版']),
      h('p',incremental.value?'预览仅计算单行，保存后按整版重检。':'全量将替换当前区域的候选明细，历史确认版保持不变。'),
-     btn('预览未交量',()=>run(async()=>{preview.value=await (await request('preview',{scope_id:scope,region,source_id:src.id,line:r})).json()}),!src.valid)
+     btn(independent?'预览有效数量':'预览未交量',()=>run(async()=>{preview.value=await (await request('preview',{scope_id:scope,region,source_id:src.id,line:r})).json()}),!src.valid)
     ]:quality?[
      select('映射截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
       sourceId.value=x;update('source_ref',r.source_ref)
@@ -531,10 +537,10 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      templates?h('p','保存将替换候选全部明细。若删除已生效的 PCG 专属规则，也需要 MBG 确认。'):null,
      calendar?h('p','八列 CSV 模板使用 DC-CN。核验前请确认财历版本。'):null,
      handover?h('p',{class:'warning'},'确认后只更新本批列出的岗位，未列出的岗位保留原授权。'):null,
-     h('p',(comparison?'同一候选单行保存只更新当前叶键。切换基版或导入文件将重建修改清单。':templates||orders?'':'单行保存将替换候选全部明细。')+'批量输入请使用 PRD '+(kind!=='sales'?'八':'九')+'列 CSV 模板。'),
+     h('p',(comparison?'同一候选单行保存只更新当前叶键。切换基版或导入文件将重建修改清单。':templates||signals?'':'单行保存将替换候选全部明细。')+'批量输入请使用 PRD '+(kind!=='sales'&&!independent?'八':'九')+'列 CSV 模板。'),
      h('input',{type:'file',accept:'.csv',disabled:busy.value||pending.value,onChange:readFile}),
      fileLines.value?h('p','待保存 '+fileLines.value.length+' 行'):null,
-     conflict.value?h('p','保留输入 '+(orders?r.ordered_qty:quality?r.unique_valid:audit?r.after_value:comparison?r.derived_qty:submission?r.submit_level:templates?r.bu_window:freeze?r.frozen:cycle?r.cutoff:calendar?r.week_qty:handover?r.successor:demand?r.quantity:customer?r.sold_to_id:channel?r.transaction_line:r.demand_date)+'，服务端 '+(v.lines?.[0]?.[orders?'ordered_qty':quality?'unique_valid':audit?'after_value':comparison?'derived_qty':submission?'submit_level':templates?'bu_window':freeze?'frozen':cycle?'cutoff':calendar?'week_qty':handover?'successor':demand?'quantity':customer?'sold_to_id':channel?'transaction_line':'demand_date']||'—')+'，请刷新核对后重新预览'):null,
+     conflict.value?h('p','保留输入 '+(independent?r.new_qty:orders?r.ordered_qty:quality?r.unique_valid:audit?r.after_value:comparison?r.derived_qty:submission?r.submit_level:templates?r.bu_window:freeze?r.frozen:cycle?r.cutoff:calendar?r.week_qty:handover?r.successor:demand?r.quantity:customer?r.sold_to_id:channel?r.transaction_line:r.demand_date)+'，服务端 '+(v.lines?.[0]?.[independent?'new_qty':orders?'ordered_qty':quality?'unique_valid':audit?'after_value':comparison?'derived_qty':submission?'submit_level':templates?'bu_window':freeze?'frozen':cycle?'cutoff':calendar?'week_qty':handover?'successor':demand?'quantity':customer?'sold_to_id':channel?'transaction_line':'demand_date']||'—')+'，请刷新核对后重新预览'):null,
      btn(v.state==='CONFIRMED'?'派生新候选':'保存候选',()=>save(fileLines.value??[r]),
       !src.valid||!!v.id&&!['DRAFT','READY','RETURNED','CONFIRMED'].includes(v.state)||(!fileLines.value&&(!preview.value||!!preview.value.code&&!(submission&&preview.value.escalate_to))))
     ]):null
@@ -566,10 +572,10 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
   }
   function delivery(v:View){
    const ev=v.event
-   const send=(t:Target,outcome?:string)=>execute(outcome?'demo/receipt':'retry',{event_id:ev?.id,target:t.target,outcome,...(orders||quality||audit||comparison?{release_id:t.release_id,payload_digest:t.payload_digest}:{})},t)
+   const send=(t:Target,outcome?:string)=>execute(outcome?'demo/receipt':'retry',{event_id:ev?.id,target:t.target,outcome,...(signals||quality||audit||comparison?{release_id:t.release_id,payload_digest:t.payload_digest}:{})},t)
    return [
-    ev?h('p',(orders?'未交量与发运实绩':quality?'问题工单':audit?'变更链':comparison?'差异及派生版':submission?'提报模板':templates?'继承及覆盖清单':freeze?'状态转换矩阵':cycle?'DP周期':calendar?'日到周月季映射':handover?'DP权限策略':demand?'需求字典':customer?'客户计划节点':channel?'渠道汇总路径':'区域可售矩阵')+' · 第 '+ev.generation+' 代　事件 '+ev.id):h('p','当前版本尚未确认'),
-    (orders||quality||audit||comparison)&&ev?h('details',[h('summary','发布批次与回执'),...ev.targets.map(t=>h('p',{style:'overflow-wrap:anywhere'},
+    ev?h('p',(independent?'独立需求候选':orders?'未交量与发运实绩':quality?'问题工单':audit?'变更链':comparison?'差异及派生版':submission?'提报模板':templates?'继承及覆盖清单':freeze?'状态转换矩阵':cycle?'DP周期':calendar?'日到周月季映射':handover?'DP权限策略':demand?'需求字典':customer?'客户计划节点':channel?'渠道汇总路径':'区域可售矩阵')+' · 第 '+ev.generation+' 代　事件 '+ev.id):h('p','当前版本尚未确认'),
+    (signals||quality||audit||comparison)&&ev?h('details',[h('summary','发布批次与回执'),...ev.targets.map(t=>h('p',{style:'overflow-wrap:anywhere'},
      t.target+'　批次 '+t.release_id+'　重试 '+t.retry_seq+' 次　载荷摘要 '+t.payload_digest+'　回执 '+(t.receipt||'待签收')))]):null,
     ev?table(['接收方','状态','更新时间','本机模拟'],ev.targets.filter(t=>focus.value!=='pending'||t.status!=='acked').map(t=>[t.target,state[t.status],time(t.created),
      !v.roles.includes('publisher')||t.status==='acked'?'—':t.status==='failed'?btn('重试 '+t.target,()=>send(t)):
@@ -582,7 +588,10 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
   }
   function rows(v:View,items:Row[],total:number){
    return [
-    items.length?orders?table(['来源','订单','行','交付批次','快照序号','订购','发运实绩','取消','未交量','上版','状态'],items.map(r=>[
+    items.length?independent?table(['来源','来源行','产品','客户','周','修订','原版','新版','独立数量','有效数量','差异','上版','状态'],items.map(r=>[
+     r.source_ref||'缺失',r.source_line,r.product_code,r.customer_code,r.demand_week,r.change_seq,r.old_qty,r.new_qty,r.independent_qty??'—',
+     btn(r.independent_qty??'未核实',()=>{detail.value=r}),r.delta??'—',r.previous??'—',r.code||'通过'
+    ])):orders?table(['来源','订单','行','交付批次','快照序号','订购','发运实绩','取消','未交量','上版','状态'],items.map(r=>[
      r.source_ref||'缺失',r.order_no,r.line_no,r.delivery_batch,r.change_seq,r.ordered_qty??'—',r.actual_qty??'—',r.cancelled_qty??'—',
      btn(r.open_qty??'未核实',()=>{detail.value=r}),r.previous??'—',r.code||'通过'
     ])):quality?table(['来源','主数据版','对象','有效期','应覆盖','有效映射数','缺失','多归属','覆盖率','发布'],items.map(r=>[
@@ -647,19 +656,19 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
    ]
   }
   function body(v:View):VNodeChild[]{
-   if(!v.metrics)return [h('p',orders?'当前身份无订单数量和明细权限':quality?'当前身份无主数据校验指标和明细权限':audit?'当前身份无审计指标和明细权限':comparison?'当前身份无版本指标和明细权限':submission?'当前身份无提报指标和明细权限':templates?'当前身份无模板指标和明细权限':freeze?'当前身份无冻结指标和明细权限':cycle?'当前身份无周期指标和明细权限':calendar?'当前身份无日历指标和明细权限':handover?'当前身份无交接指标和明细权限':demand?'当前身份无需求指标和明细权限':customer?'当前身份无客户指标和明细权限':channel?'当前身份无渠道指标和明细权限':'当前身份无可售指标和明细权限')]
+   if(!v.metrics)return [h('p',independent?'当前身份无独立需求数量和明细权限':orders?'当前身份无订单数量和明细权限':quality?'当前身份无主数据校验指标和明细权限':audit?'当前身份无审计指标和明细权限':comparison?'当前身份无版本指标和明细权限':submission?'当前身份无提报指标和明细权限':templates?'当前身份无模板指标和明细权限':freeze?'当前身份无冻结指标和明细权限':cycle?'当前身份无周期指标和明细权限':calendar?'当前身份无日历指标和明细权限':handover?'当前身份无交接指标和明细权限':demand?'当前身份无需求指标和明细权限':customer?'当前身份无客户指标和明细权限':channel?'当前身份无渠道指标和明细权限':'当前身份无可售指标和明细权限')]
    if(page.value===1)return editor(v)
-   if(!v.id)return [h('p',orders?'暂无版本。请先预览订单未交量。':quality?'暂无版本。可在输入参数中预览覆盖率。':audit?'暂无版本。可在输入参数中核对来源动作。':comparison?'暂无版本。可在输入参数中复制基版并预览版本差。':submission?'暂无版本。可在输入参数中预览任务数。':templates?'暂无版本。可在输入参数中预览生效窗。':freeze?'暂无版本。可在输入参数中预览编辑权。':cycle?'暂无版本。可在输入参数中预览缓冲天数。':calendar?'暂无版本。可在输入参数中预览财月切片。':handover?'暂无版本。可在输入参数中预览交接。':demand?'暂无版本。可在输入参数中预览折算。':customer?'暂无版本。可在输入参数中预览客户计划节点。':channel?'暂无版本。可在输入参数中预览渠道归属。':'暂无版本。可在输入参数中预览需求日和配送仓。'),v.roles.includes('editor')?btn('新建候选',()=>selectPage(1)):null]
+   if(!v.id)return [h('p',independent?'暂无版本。请先预览独立需求。':orders?'暂无版本。请先预览订单未交量。':quality?'暂无版本。可在输入参数中预览覆盖率。':audit?'暂无版本。可在输入参数中核对来源动作。':comparison?'暂无版本。可在输入参数中复制基版并预览版本差。':submission?'暂无版本。可在输入参数中预览任务数。':templates?'暂无版本。可在输入参数中预览生效窗。':freeze?'暂无版本。可在输入参数中预览编辑权。':cycle?'暂无版本。可在输入参数中预览缓冲天数。':calendar?'暂无版本。可在输入参数中预览财月切片。':handover?'暂无版本。可在输入参数中预览交接。':demand?'暂无版本。可在输入参数中预览折算。':customer?'暂无版本。可在输入参数中预览客户计划节点。':channel?'暂无版本。可在输入参数中预览渠道归属。':'暂无版本。可在输入参数中预览需求日和配送仓。'),v.roles.includes('editor')?btn('新建候选',()=>selectPage(1)):null]
    const r=v.report
    if(v.partial&&[4,7].includes(page.value))return [h('p','当前身份仅可查询授权子户量')]
    if(page.value===4)return delivery(v)
    if(page.value>=5){
     const q=report.value
     return [
-     page.value!==7?orders?orderFilter('筛选订单号',filter.value,x=>filter.value=x):select(quality?'筛选主数据版':audit?'筛选对象':comparison?'筛选父版':submission?'筛选提报层级':templates?'筛选模板':freeze?'筛选版本类型':cycle?'筛选 BU':calendar?'筛选地点':handover?'筛选岗位':demand?'筛选计量属性':customer?'筛选集团':channel?'筛选渠道':'筛选 SKU',filter.value,choices,x=>{filter.value=x;offset.value=0;load()}):
+     page.value!==7?signals?orderFilter(independent?'筛选来源行':'筛选订单号',filter.value,x=>filter.value=x):select(quality?'筛选主数据版':audit?'筛选对象':comparison?'筛选父版':submission?'筛选提报层级':templates?'筛选模板':freeze?'筛选版本类型':cycle?'筛选 BU':calendar?'筛选地点':handover?'筛选岗位':demand?'筛选计量属性':customer?'筛选集团':channel?'筛选渠道':'筛选 SKU',filter.value,choices,x=>{filter.value=x;offset.value=0;load()}):
       h('label',['上海截止时点',h('input',{type:'datetime-local',value:cutoff.value,onChange:(e:Event)=>{cutoff.value=value(e);load()}})]),
      (kind!=='sales')&&page.value!==7?h('label',[customer?'期间':'业务日',h('input',{type:customer?'month':'date',value:reportDay.value,onChange:(e:Event)=>{reportDay.value=value(e);offset.value=0;load()}})]):null,
-     ...(orders&&page.value!==7?orderFields(orderReport.value):[]),
+     ...(signals&&page.value!==7?orderFields(orderReport.value):[]),
      ...(quality&&page.value!==7?qualityFields(qualityReport.value):[]),
      ...(audit&&page.value!==7?auditFields(auditReport.value):[]),
      ...(comparison&&page.value!==7?comparisonFields(comparisonReport.value):[]),
@@ -677,6 +686,8 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      ]):h('div',[
       q.partial?h('h2','授权子户明细'):page.value===5?h('div',[h('h2','合格率 '+(q.failure?'未完成':q.rate==null?'无样本':q.rate+'%')),
        btn('异常 '+(q.total-q.passed),()=>{page.value=2;offset.value=0;focus.value='errors';load()},q.total===q.passed)]):
+       independent?h('div',[h('h2','派生行拒收数 '+(q.derived_count??'未核实')),
+        btn(exceptions.value?'返回全部明细':'仅看派生拒收',()=>{exceptions.value=!exceptions.value;offset.value=0;load()})]):
        orders?h('div',[h('h2','未交为负行数 '+(q.negative_count??'无样本')),
         btn(exceptions.value?'返回全部明细':'仅看负未交',()=>{exceptions.value=!exceptions.value;offset.value=0;load()})]):
        quality?h('div',[h('h2','缺失映射键数 '+(q.missing_count??'未核实')),
@@ -715,9 +726,9 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
    const editable=v.roles.includes('editor')
    return [
     page.value===0?h('div',[
-     orders?orderFilter('订单号筛选',querySku.value,x=>querySku.value=x):select(quality?'主数据版筛选':audit?'对象筛选':comparison?'父版筛选':submission?'提报层级筛选':templates?'模板筛选':freeze?'版本类型筛选':cycle?'BU 筛选':calendar?'地点筛选':handover?'岗位筛选':demand?'计量属性筛选':customer?'集团筛选':channel?'渠道筛选':'产品筛选',querySku.value,choices,x=>{querySku.value=x;offset.value=0;load()}),
+     signals?orderFilter(independent?'来源行筛选':'订单号筛选',querySku.value,x=>querySku.value=x):select(quality?'主数据版筛选':audit?'对象筛选':comparison?'父版筛选':submission?'提报层级筛选':templates?'模板筛选':freeze?'版本类型筛选':cycle?'BU 筛选':calendar?'地点筛选':handover?'岗位筛选':demand?'计量属性筛选':customer?'集团筛选':channel?'渠道筛选':'产品筛选',querySku.value,choices,x=>{querySku.value=x;offset.value=0;load()}),
      (customer||channel)?h('label',[customer?'售达方':'交易行',h('input',{value:transaction.value,onChange:(e:Event)=>{transaction.value=value(e);offset.value=0;load()}})]):null,
-     ...(orders?orderFields(orderQuery.value):[]),
+     ...(signals?orderFields(orderQuery.value):[]),
      ...(quality?qualityFields(qualityQuery.value):[]),
      ...(audit?auditFields(auditQuery.value):[]),
      ...(comparison?comparisonFields(comparisonQuery.value):[]),
@@ -727,7 +738,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
      ...(cycle?cycleFields(cycleQuery.value):[]),
      ...(calendar?calendarFields(calQuery.value):[]),
      ...(demand?keyFields(queryKeys.value):[]),
-     h('label',[customer?'目标日':orders||channel||demand||handover||calendar||cycle||freeze||templates||submission||comparison||audit||quality?'业务日':'当地需求日',h('input',{type:'date',value:day.value,onChange:(e:Event)=>{day.value=value(e);offset.value=0;load()}})])
+     h('label',[customer?'目标日':signals||channel||demand||handover||calendar||cycle||freeze||templates||submission||comparison||audit||quality?'业务日':'当地需求日',h('input',{type:'date',value:day.value,onChange:(e:Event)=>{day.value=value(e);offset.value=0;load()}})])
     ]):null,
     submission&&r?.escalations?.length?h('p',{class:'warning'},'已升级至 '+labels[r.escalations[0].target]+' · '+r.escalations.length+' 项职责异常，请修正后重新核验'):null,
     (submission||templates||freeze)&&r?.impact?h('p','受影响提报单元 / 冻结批次　'+(r.impact.map(i=>i.unit+' / '+i.batch).join('，')||'无变化')):null,
@@ -737,6 +748,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
     r?h('p','受检 '+r.checked+' 行　·　合格 '+r.passed+'　·　异常 '+r.errors+'　·　同值去重 '+(r.duplicates??0)+'　·　'+(r.failure?.code??'DEMO-01')):null,
     ...(r?rows(v,focus.value==='errors'?r.rows.filter(x=>x.code):r.rows,v.total):[
      h('p',v.state==='CHECKING'?'核验中，请稍候':'尚未执行核验'),
+     independent?table(['来源','业务日','来源行','产品','客户','周','原版','新版','派生','修订'],v.lines.map(x=>[x.source_ref,x.business_date,x.source_line,x.product_code,x.customer_code,x.demand_week,x.old_qty,x.new_qty,x.derived,x.change_seq])):
      orders?table(['来源','业务日','订单','行','交付批次','订购','发运','取消'],v.lines.map(x=>[x.source_ref,x.business_date,x.order_no,x.line_no,x.delivery_batch,x.ordered_qty,x.shipped_qty,x.cancelled_qty])):
      quality?table(['来源','主数据版','对象','有效期','应覆盖','唯一有效','缺失'],v.lines.map(x=>[x.source_ref,x.master_version,x.object_id,x.validity,x.expected,x.unique_valid,x.missing])):
      audit?table(['来源','对象','修订','请求号','修改前','修改后'],v.lines.map(x=>[x.source_ref,x.object_id,x.revision,x.request_no,x.before_value||'—',x.after_value])):
@@ -760,7 +772,7 @@ export function configuration(feature:string,kind:'orders'|'sales'|'channel'|'cu
   onUnmounted(()=>{seq++;clearTimeout(timer);clearInterval(refresh)})
   return ()=>h('section',{class:'sales'},[
    h('header',feature+'　 /　 MBG-DEMO　 /　 本地模拟'),
-   h('h1',orders?'订单与出货接入':quality?'计划主数据校验':audit?'业务审计与追溯':comparison?'版本复制与比较':submission?'预测流程与提报层级':templates?'BU流程与策略模板':freeze?'版本与冻结策略':cycle?'周月节奏与截止日':calendar?'BU日历与部分周映射':handover?'岗位授权与交接':demand?'需求类型与计量属性':customer?'客户层级与计划范围':channel?'渠道归属映射':'区域与可售范围'),
+   h('h1',independent?'独立需求导入':orders?'订单与出货接入':quality?'计划主数据校验':audit?'业务审计与追溯':comparison?'版本复制与比较':submission?'预测流程与提报层级':templates?'BU流程与策略模板':freeze?'版本与冻结策略':cycle?'周月节奏与截止日':calendar?'BU日历与部分周映射':handover?'岗位授权与交接':demand?'需求类型与计量属性':customer?'客户层级与计划范围':channel?'渠道归属映射':'区域与可售范围'),
    select('演示身份',actor.value,Object.entries(personas),x=>{actor.value=x;resetScope()}),
    regions.value.length?select('销售区',region,options(regions.value),x=>{if(!leave()){load();return}region=x;resetScope()}):null,
    view.value?.versions.length?select('版本',version.value,view.value.versions.map(v=>[v.id,v.id.slice(0,8)+' · r'+v.rev+' · '+state[v.state]]),

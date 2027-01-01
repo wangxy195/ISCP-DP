@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "independent:" -> !flag(f,"derived_only") || truth(row,"derived_rejected");
             case "orders:" -> !flag(f,"negative_only") || truth(row,"negative");
             case "handover:" -> !flag(f,"orphan_only") || truth(row,"orphan");
             case "calendar:" -> !flag(f,"unassigned_only") || truth(row,"unassigned");
@@ -141,6 +142,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "independent:" -> "source_line product_code customer_code demand_week";
             case "orders:" -> "order_no line_no delivery_batch";
             case "handover:" -> "post data_scope";
             case "calendar:" -> "bu location mfg_week";
@@ -195,6 +197,8 @@ public abstract class PlanningReportController extends PlanningCommandController
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
             }
+            case "independent:" -> count(result,"derived_count",!rows.isEmpty() && rows.stream().allMatch(r->r.has("derived_rejected")),
+                rows.stream().filter(r->truth(r,"derived_rejected")).count());
             case "orders:" -> count(result,"negative_count",!rows.isEmpty(),rows.stream().filter(r->truth(r,"negative")).count());
             case "handover:" -> count(result,"orphan_count",valid,rows.stream().filter(r->truth(r,"orphan")).count());
             case "calendar:" -> {

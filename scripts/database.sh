@@ -76,3 +76,7 @@ if [[ "$(sql -Atc "select to_regclass('planning.orders_line') is null")" == t ]]
  bash scripts/database.sh backup
  sql -f database/migrations/platform/V019__order_shipments.sql
 fi
+if [[ "$(sql -Atc "select to_regclass('planning.independent_line') is null")" == t ]]; then
+ bash scripts/database.sh backup
+ sql -f database/migrations/platform/V020__independent_demand.sql
+fi

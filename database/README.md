@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-004 独立需求导入|planning.independent_source、planning.independent_line、dp.version_header|
 |DP-02-001 订单与出货|planning.orders_source、planning.orders_line、dp.version_header|
 |DP-09-001、DP-09-005、DP-10-005|planning.comparison_*、audit_*、quality_*、dp.master_ticket、master_observation|
 |跨功能|dp.source_registry、version_header、planning.version_editor、version_task、version_parent、parent_fact、dp.sale_check、sale_delivery|
@@ -53,4 +54,16 @@ SELECT v.id, v.state, l.position, l.order_no, l.line_no, l.delivery_batch,
 FROM dp.version_header v JOIN planning.orders_line l ON v.id=l.version_id
 WHERE v.model='MBG-DEMO' AND v.region='orders:CN-E'
 ORDER BY v.created DESC, l.position;
+```
+
+## V020 独立需求导入
+
+scripts/database.sh 先备份，再建立 planning.independent_source 和 planning.independent_line。来源表引用 dp.source_registry 的模拟截面与上游 DICT-01。输入表按版本与物理行序保存原始字符，按来源行、产品、客户、周建立复合索引。修订按整数比较，Java 用 BigDecimal 计算。已确认结果与差异通过共享核验证据和发布版本回查。[接口与合成样例](../contracts/openapi/DP-02-004.md)
+
+```sql
+SELECT v.id, v.state, l.position, l.source_line, l.product_code, l.customer_code, l.demand_week,
+       l.change_seq, l.old_qty, l.new_qty, l.derived, l.parent_ref
+FROM dp.version_header v JOIN planning.independent_line l ON v.id=l.version_id
+WHERE v.model='MBG-DEMO' AND v.region='independent:CN-E'
+ORDER BY v.id,l.position;
 ```

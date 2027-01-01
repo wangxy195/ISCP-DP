@@ -146,6 +146,9 @@ flowchart LR
   planning_import_sources --> dp_source_registry
   planning_import_totals --> planning_import
   planning_import_totals --> dp_source_registry
+  planning_independent_line --> dp_version_header
+  planning_independent_source --> dp_source_registry
+  planning_independent_source --> dp_source_registry
   planning_market --> dp_source_registry
   planning_market_channels --> planning_market
   planning_market_channels --> dp_source_registry

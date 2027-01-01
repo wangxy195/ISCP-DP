@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 120 张物理表、841 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 122 张物理表、862 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1582,7 +1582,7 @@ DP-01-005 计量 · 候选输入明细
 |units_per_box|text|否||units per box|
 |measure_kind|text|否||measure kind|
 |included|boolean|否||included|
-|parent_ref|text|否||parent ref|
+|parent_ref|text|否||派生父项|
 
 - `PRIMARY KEY (version_id, "position")`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
@@ -1847,6 +1847,51 @@ DP-01-005 导入来源 · 业务关系
 - `CREATE UNIQUE INDEX import_totals_parent_id_code_key ON planning.import_totals USING btree (parent_id, code)`
 - `CREATE UNIQUE INDEX import_totals_pkey ON planning.import_totals USING btree (row_id)`
 
+### planning.independent_line
+
+DP-02-004 独立需求导入 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|source_line|text|否||业务来源行|
+|product_code|text|否||产品编码|
+|customer_code|text|否||客户编码|
+|demand_week|text|否||需求周|
+|old_qty|text|否||原版量|
+|new_qty|text|否||新版量|
+|derived|text|否||派生标志|
+|parent_ref|text|否||派生父项|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX independent_business_key ON planning.independent_line USING btree (version_id, source_line, product_code, customer_code, demand_week)`
+- `CREATE UNIQUE INDEX independent_line_pkey ON planning.independent_line USING btree (version_id, "position")`
+
+### planning.independent_source
+
+DP-02-004 独立需求导入 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX independent_source_pkey ON planning.independent_source USING btree (source_id)`
+
 ### planning.market
 
 DP-01-002 区域与可售 · 业务关系
@@ -1968,9 +2013,9 @@ DP-02-001 订单与出货接入 · 候选输入明细
 |shipped_qty|text|否||发运量原值|
 |cancelled_qty|text|否||取消量原值|
 |change_seq|text|否||来源变更序号|
-|event_type|text|否||快照、发运或冲销|
+|event_type|text|否||快照、修订、发运或冲销|
 |shipment_id|text|否||唯一发运行|
-|reversal_ref|text|否||被冲销发运行|
+|reversal_ref|text|否||被冲销来源行|
 |updated_at|text|否||来源更新时间|
 |received_at|text|否||来源接收时间|
 |source_system|text|否||来源系统|

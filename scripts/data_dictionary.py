@@ -4,14 +4,15 @@ from pathlib import Path
 import psycopg
 
 root=Path(__file__).resolve().parents[1]
-domains=dict(orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
+domains=dict(independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
     demand='DP-01-005 计量',handover='DP-01-009 岗位',calendar='DP-01-012 日历',cycle='DP-01-007 节奏',
     freeze='DP-01-008 冻结',template='DP-01-013 模板',submission='DP-01-011 提报',comparison='DP-09-001 比较',
     audit='DP-09-005 业务审计',quality='DP-10-005 主数据校验')
 domains['import']='DP-01-005 导入来源'
-labels=dict(upstream='上游截面',unit='计量单位',cutoff='截面截止时间',order_no='订单号',line_no='订单行号',delivery_batch='交付批次',ordered_qty='订购量原值',shipped_qty='发运量原值',
- cancelled_qty='取消量原值',event_type='快照、发运或冲销',change_seq='来源变更序号',shipment_id='唯一发运行',
- reversal_ref='被冲销发运行',updated_at='来源更新时间',received_at='来源接收时间',source_system='来源系统',source_id='来源标识',source_ref='来源引用',id='记录标识',row_id='行主键',parent_id='上级记录',position='集合内次序',
+labels=dict(source_line='业务来源行',product_code='产品编码',customer_code='客户编码',demand_week='需求周',
+ old_qty='原版量',new_qty='新版量',derived='派生标志',parent_ref='派生父项',upstream='上游截面',unit='计量单位',cutoff='截面截止时间',order_no='订单号',line_no='订单行号',delivery_batch='交付批次',ordered_qty='订购量原值',shipped_qty='发运量原值',
+ cancelled_qty='取消量原值',event_type='快照、修订、发运或冲销',change_seq='来源变更序号',shipment_id='唯一发运行',
+ reversal_ref='被冲销来源行',updated_at='来源更新时间',received_at='来源接收时间',source_system='来源系统',source_id='来源标识',source_ref='来源引用',id='记录标识',row_id='行主键',parent_id='上级记录',position='集合内次序',
  version_id='版本标识',model='计划范围',bu='业务单元',tenant='租户',actor='操作人',rev='修订号',state='流程状态',
  region='功能分区及区域',role='角色',request_id='请求标识',sku='产品编码',editor='编辑人',reviewer='复核人',
  valid_from='生效日',valid_to='失效日（不含）',business_date='业务日期原值',source_hash='来源摘要',created='创建时刻',

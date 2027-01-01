@@ -1,0 +1,4 @@
+source_ref,business_date,source_line,product_code,customer_code,demand_week,old_qty,new_qty,derived,parent_ref,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,0001,P01,C01,2027-W13,82,90,否,,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,0001,P01,C01,2027-W13,80,82,否,,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00
+S4,2027-04-01,0001,P01,C02,2027-W13,0,20,否,,1,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
