@@ -40,7 +40,7 @@ try{
   await writeFile(join(process.env.DP_SALES_EVIDENCE,name+'.png'),Buffer.from(image.data,'base64'))
  }
  await send('Emulation.setDeviceMetricsOverride',{width:1360,height:900,deviceScaleFactor:1,mobile:false})
- await send('Page.navigate',{url:'http://127.0.0.1:15173/#sales'})
+ await send('Page.navigate',{url:(process.env.DP_TEST_CLUSTER?'http://127.0.0.1:15174':'http://127.0.0.1:15173')+'/#sales'})
  await wait("document.body.innerText.includes('新建候选')")
  await js(`var btn=t=>Array.from(document.querySelectorAll('button')).find(x=>x.textContent===t),
  set=(name,v)=>{const el=document.querySelector('[aria-label="'+name+'"]');el.value=v;el.dispatchEvent(new Event(el.type==='date'?'input':'change'))},

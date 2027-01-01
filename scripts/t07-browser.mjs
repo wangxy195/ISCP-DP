@@ -34,7 +34,7 @@ try{
   for(let i=0;i<80;i++){if(await js(expr))return;await sleep(100)}
   throw Error(expr+' '+await js('document.body.innerText'))
  }
- await send('Page.navigate',{url:'http://127.0.0.1:15173/#mapping'})
+ await send('Page.navigate',{url:(process.env.DP_TEST_CLUSTER?'http://127.0.0.1:15174':'http://127.0.0.1:15173')+'/#mapping'})
  await wait("document.querySelector('.mapping .meta')?.innerText.includes('修订 11')")
  await js(`var btn=t=>[...document.querySelectorAll('button')].find(n=>n.textContent===t),
  click=t=>btn(t).click(),set=(name,v)=>{

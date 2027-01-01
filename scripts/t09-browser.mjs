@@ -40,7 +40,7 @@ try{
   await writeFile(join(process.env.DP_G1_EVIDENCE,name+'.png'),Buffer.from(shot.data,'base64'))
  }
  await send('Emulation.setDeviceMetricsOverride',{width:1360,height:900,deviceScaleFactor:1,mobile:false})
- await send('Page.navigate',{url:'http://127.0.0.1:15173/#approval'})
+ await send('Page.navigate',{url:(process.env.DP_TEST_CLUSTER?'http://127.0.0.1:15174':'http://127.0.0.1:15173')+'/#approval'})
  await wait("document.querySelector('.approval .version')")
  await js(`var btn=name=>[...document.querySelectorAll('button,.rail a')].find(b=>b.innerText===name),
  fill=(selector,val)=>{const el=document.querySelector(selector);el.value=val;el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input'))}`)

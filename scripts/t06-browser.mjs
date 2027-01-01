@@ -34,7 +34,7 @@ try{
   for(let i=0;i<80;i++){if(await js(expr))return;await sleep(100)}
   throw Error(expr+' '+await js('document.body.innerText'))
  }
- await send('Page.navigate',{url:'http://127.0.0.1:15173/#products'})
+ await send('Page.navigate',{url:(process.env.DP_TEST_CLUSTER?'http://127.0.0.1:15174':'http://127.0.0.1:15173')+'/#products'})
  await wait("document.querySelector('#version')?.options.length===2")
  await js(`var click=t=>Array.from(document.querySelectorAll('button')).find(x=>x.textContent===t).click();
  var set=(id,v)=>{const el=document.querySelector(id);el.value=v;el.dispatchEvent(new Event(id==='input[type=search]'?'input':'change'))};

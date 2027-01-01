@@ -8,14 +8,30 @@
 
 | 内容 | 入口 | DP-10-005 示例 |
 |---|---|---|
-| Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/modules/sales.ts) | [计划主数据校验页面](frontend/src/modules/masterQuality.ts) |
-| Python、FastAPI、Pydantic | [服务入口](backend/app/main.py) · [接口及流程](backend/app/modules/sales.py) · [后台任务](backend/app/worker.py) | [覆盖率和工单规则](backend/app/modules/master_quality.py) |
+| Vue 3、TypeScript、Vite | [应用及导航](frontend/src/app/main.ts) · [共享流程页面](frontend/src/features/workflow/PlanningWorkspace.ts) | [计划主数据校验页面](frontend/src/features/governance/MasterQuality.ts) |
+| Java 25、Spring Boot | [后端主工程](backend/src/main/java/com/iscp/dp/) | [区域权限](backend/src/main/java/com/iscp/dp/access/RegionController.java) |
+| Python 兼容规则服务 | [服务入口](backend/app/main.py) · [接口及流程](backend/app/modules/sales.py) · [后台任务](backend/app/worker.py) | [覆盖率和工单规则](backend/app/modules/master_quality.py) |
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-在已配置依赖的本机上，从本项目根目录执行 `DP_PREVIEW=1 DP_SMOKE=1 bash scripts/verify-db.sh`。出现 DP preview 提示后打开 [计划主数据校验](http://127.0.0.1:15173/#quality)。按 Ctrl+C 停止。前端使用 15173 端口，后端使用 18080 端口。
+## 启动本地工作台
 
-[验证脚本](scripts/verify-db.sh) 每次创建独立的 PostgreSQL 临时实例，目录为 `/private/tmp/iscpdp.XXXXXXXX/data`，使用本机 Unix 套接字和端口号 15432。演示数据在 `dp_test` 库的 `dp` 模式中。脚本退出时停止实例，下一次运行会新建实例。项目目录保留迁移和示例脚本。
+项目依赖 Java 25、Maven、PostgreSQL 17、Node.js 24 和 Python 3.12。首次在工程根目录安装依赖，之后使用最后一条命令启动。
+
+```bash
+python3.12 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.lock
+(cd frontend && npm ci)
+bash scripts/workbench.sh
+```
+
+打开[需求计划工作台](http://127.0.0.1:15173/#/products)。Vue 前端使用 15173，Java 主应用使用 18080，Python 兼容规则服务使用 18081。停止应用时按 Ctrl+C，数据库独立保留。详见[后端迁移范围](backend/README.md)、[前端目录](frontend/README.md)、[PostgreSQL 与 DBeaver](database/README.md)及[数据字典](database/DATA_DICTIONARY.md)。
+
+- `bash scripts/check.sh` 运行原有契约、单元测试、前端构建和隔离数据库验收。
+- `bash scripts/platform_smoke.sh` 在 Java 构建后运行独立的 Chrome 端到端测试，覆盖关系表及兼容服务。需要本机 Chrome。
+- `python3 scripts/platform_check.py` 对已运行的本机工作台进行集成测试，会新增一笔演示审批及对应审计记录。
+
+GitHub 版本仅包含工程代码、合成样例及工程文档。以下 PRD、评审及台账链接需要本地企业文档目录。
 
 ## 目录约定
 

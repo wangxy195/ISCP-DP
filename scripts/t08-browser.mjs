@@ -34,20 +34,22 @@ try{
   for(let i=0;i<80;i++){if(await js(expr))return;await sleep(100)}
   throw Error(expr+' '+await js('document.body.innerText'))
  }
- await send('Page.navigate',{url:'http://127.0.0.1:15173/#imports'})
+ await send('Page.navigate',{url:(process.env.DP_TEST_CLUSTER?'http://127.0.0.1:15174':'http://127.0.0.1:15173')+'/#imports'})
  await wait("document.body.innerText.includes('MAP-V1')")
  async function upload(name){
   const root=(await send('DOM.getDocument',{})).root
   const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'})
   await send('DOM.setFileInputFiles',{nodeId,files:[join(process.argv[3],name)]})
-  await wait("!btn('上传并预检').disabled")
+  await wait("btn('上传并预检')&&!btn('上传并预检').disabled")
   await js("btn('上传并预检').click()")
  }
  await js("var btn=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t)")
  await upload('mapping_overlap.csv')
  await wait("document.querySelector('details')?.innerText.includes('第 2、3 行')")
  assert(await js("document.body.innerText.includes('99.72%')&&!btn('完整替换入版')"))
+ await js('window.beforeReload=true')
  await send('Page.reload',{})
+ await wait("!window.beforeReload && document.readyState==='complete'")
  await wait("document.querySelector('details')?.innerText.includes('E103')")
  await js("var btn=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t)")
  await upload('mapping_valid.csv')
