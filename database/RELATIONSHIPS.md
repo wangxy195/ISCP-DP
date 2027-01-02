@@ -97,6 +97,10 @@ flowchart LR
   planning_channel_stores_entries --> dp_source_registry
   planning_channel_transaction_types --> planning_channel
   planning_channel_transaction_types --> dp_source_registry
+  planning_cleaning_line --> dp_version_header
+  planning_cleaning_observation --> planning_cleaning_source
+  planning_cleaning_source --> dp_source_registry
+  planning_cleaning_source --> planning_linkage_source
   planning_comparison --> dp_source_registry
   planning_comparison_facts --> planning_comparison
   planning_comparison_facts --> dp_source_registry

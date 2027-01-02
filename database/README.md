@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-008 历史清洗与缺货标识|planning.cleaning_source、planning.cleaning_observation、planning.cleaning_line、planning.linkage_source|
 |DP-02-007 订单、出货与 POS 关联|planning.linkage_source、planning.linkage_bridge、planning.linkage_line、planning.orders_source|
 |DP-02-006 生命周期接入|planning.lifecycle_source、planning.lifecycle_line、dp.product_path|
 |DP-02-005 外部供源信号|planning.sourcing_source、planning.sourcing_path、planning.sourcing_line、dp.product_path|
@@ -108,4 +109,17 @@ FROM planning.linkage_source i
 JOIN planning.linkage_bridge b USING(source_id)
 WHERE i.source_id='LINK-DEMO-01'
 ORDER BY b.business_date,b.order_line;
+```
+
+## V024 历史清洗与缺货标识
+
+迁移前自动备份。planning.cleaning_source 引用 DP-02-007 的截面。planning.cleaning_observation 按来源、SKU、地点和历史日保留只读关账实绩、渠道、阶段、异常标识与缺货证据。planning.cleaning_line 按版本和物理行序保留原始输入。修补结果、掩码和样本引用另存于共享版本核验及发布记录，精度评估使用关账量。参见[数据字典](DATA_DICTIONARY.md)与[接口说明](../contracts/openapi/DP-02-008.md)。
+
+```sql
+SELECT i.upstream,o.history_day,o.raw_qty,o.actual_ref,o.evidence_ref,o.abnormal
+FROM planning.cleaning_source i
+JOIN planning.cleaning_observation o USING(source_id)
+WHERE i.source_id='CLEAN-DEMO-01' AND o.received_at<=i.cutoff
+  AND o.sku_code='K01' AND o.site_code='DC01'
+ORDER BY o.history_day;
 ```

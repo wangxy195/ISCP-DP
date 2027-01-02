@@ -1,0 +1,3 @@
+source_ref,business_date,sku_code,site_code,history_day,raw_qty,stockout_flag,median_qty,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,K01,DC01,2027-04-01,0,是,20,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,K01,DC01,2027-04-01,0,是,18,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00

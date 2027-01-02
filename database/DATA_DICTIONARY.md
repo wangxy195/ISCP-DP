@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 130 张物理表、931 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 133 张物理表、961 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1139,7 +1139,7 @@ DP-01-003 渠道 · 业务关系
 |code|text|是||业务键|
 |row_id|bigint|是|IDENTITY|行主键|
 |label|text|否||label|
-|channel|text|否||channel|
+|channel|text|否||渠道编码|
 |transaction_type|text|否||transaction type|
 
 - `UNIQUE (parent_id, code)`
@@ -1230,6 +1230,75 @@ DP-01-003 渠道 · 业务关系
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX channel_transaction_types_parent_id_position_key ON planning.channel_transaction_types USING btree (parent_id, "position")`
 - `CREATE UNIQUE INDEX channel_transaction_types_pkey ON planning.channel_transaction_types USING btree (row_id)`
+
+### planning.cleaning_line
+
+DP-02-008 历史清洗与缺货标识 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|sku_code|text|否||SKU 编码|
+|site_code|text|否||地点编码|
+|history_day|text|否||历史日|
+|raw_qty|text|否||原始关账量|
+|stockout_flag|text|否||缺货标志|
+|median_qty|text|否||送入核对的同类日中位数|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX cleaning_business_key ON planning.cleaning_line USING btree (version_id, sku_code, site_code, history_day)`
+- `CREATE UNIQUE INDEX cleaning_line_pkey ON planning.cleaning_line USING btree (version_id, "position")`
+
+### planning.cleaning_observation
+
+DP-02-008 历史清洗与缺货标识 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|sku_code|text|是||SKU 编码|
+|site_code|text|是||地点编码|
+|history_day|date|是||历史日|
+|actual_ref|text|是||关账实绩引用|
+|raw_qty|numeric(24,8)|是||原始关账量|
+|channel|text|是||渠道编码|
+|phase_code|text|是||生命周期阶段|
+|evidence_ref|text|否||缺货证据引用|
+|abnormal|boolean|是||异常日标识|
+|received_at|timestamp with time zone|是||来源接收时间|
+
+- `CHECK (((evidence_ref IS NULL) OR (length(TRIM(BOTH FROM evidence_ref)) > 0)))`
+- `PRIMARY KEY (source_id, sku_code, site_code, history_day)`
+- `CHECK ((raw_qty >= (0)::numeric))`
+- `UNIQUE (source_id, actual_ref)`
+- `FOREIGN KEY (source_id) REFERENCES planning.cleaning_source(source_id)`
+- `CREATE UNIQUE INDEX cleaning_observation_pkey ON planning.cleaning_observation USING btree (source_id, sku_code, site_code, history_day)`
+- `CREATE UNIQUE INDEX cleaning_observation_source_id_actual_ref_key ON planning.cleaning_observation USING btree (source_id, actual_ref)`
+
+### planning.cleaning_source
+
+DP-02-008 历史清洗与缺货标识 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES planning.linkage_source(source_id)`
+- `CREATE UNIQUE INDEX cleaning_source_pkey ON planning.cleaning_source USING btree (source_id)`
 
 ### planning.comparison
 
@@ -1343,7 +1412,7 @@ DP-01-004 客户 · 业务关系
 |row_id|bigint|是|IDENTITY|行主键|
 |upstream|text|否||上游截面|
 |unit|text|否||计量单位|
-|channel|text|否||channel|
+|channel|text|否||渠道编码|
 
 - `PRIMARY KEY (row_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
@@ -2045,12 +2114,12 @@ DP-01-002 区域与可售 · 候选输入明细
 |business_date|text|否||业务日期原值|
 |country_code|text|否||country code|
 |region_code|text|否||区域编码|
-|sku_code|text|否||sku code|
+|sku_code|text|否||SKU 编码|
 |day_key|text|否||day key|
 |sales_region|text|否||sales region|
 |launch_date|text|否||上市日|
 |demand_date|text|否||demand date|
-|channel|text|否||channel|
+|channel|text|否||渠道编码|
 |dc|text|否||dc|
 
 - `PRIMARY KEY (version_id, "position")`
@@ -2068,7 +2137,7 @@ DP-01-002 区域与可售 · 业务关系
 |position|bigint|是||集合内次序|
 |row_id|bigint|是|IDENTITY|行主键|
 |sku|text|否||产品编码|
-|channel|text|否||channel|
+|channel|text|否||渠道编码|
 |start|date|否||开始日期|
 |end|date|否||结束日期|
 |allow|boolean|否||allow|

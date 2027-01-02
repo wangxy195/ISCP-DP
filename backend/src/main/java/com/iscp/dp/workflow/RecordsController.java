@@ -85,7 +85,7 @@ public abstract class RecordsController extends EvidenceController {
             WHERE event_id=?::uuid AND created<=coalesce(?::timestamptz,clock_timestamp()) ORDER BY target,seq DESC
             """,String.class,id,cutoff)) {
             var target=(ObjectNode)JSON.readTree(raw);
-            if (Set.of("comparison:","audit:","quality:","orders:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) {
+            if (Set.of("comparison:","audit:","quality:","orders:","cleaning:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) {
                 String name=target.get("target").asString();
                 target.set("release_id",event.path("payload").get("release_id"));
                 target.set("payload_digest",event.path("payload").path("digests").get(name));
@@ -145,7 +145,7 @@ public abstract class RecordsController extends EvidenceController {
             var ids=db.queryForList("""
                 SELECT id FROM dp.sale_source WHERE model=? AND region=? AND available<=now() ORDER BY available DESC
                 """,String.class,c.scope(),c.region());
-            if (Set.of("quality:","comparison:","orders:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) ids.sort(String::compareTo);
+            if (Set.of("quality:","comparison:","orders:","cleaning:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) ids.sort(String::compareTo);
             var configs=new ArrayList<>();
             for (String id:ids) {
                 var source=sources.get(c.region(),id);

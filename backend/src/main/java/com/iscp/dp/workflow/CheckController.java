@@ -84,7 +84,7 @@ public abstract class CheckController extends PublishedController {
             var source=new PlanningSource.Reader(db,scope).get(region,v.get("source_id").asString());
             ensure(source.valid() && source.hash().equals(doc.get("source_hash").asString()),"E105");
             JsonNode prior=JSON.createArrayNode();
-            if (Set.of("submission:","template:","freeze:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) {
+            if (Set.of("submission:","template:","freeze:","cleaning:","linkage:","lifecycle:","sourcing:","independent:").contains(prefix)) {
                 var old=db.queryForList("""
                     SELECT (c.evidence->'rows')::text FROM dp.sale_event e JOIN dp.sale_check c
                     ON c.id=(e.payload->>'report_id')::uuid WHERE e.model=? AND e.region=? AND e.generation=?

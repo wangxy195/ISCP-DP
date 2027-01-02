@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "cleaning:" -> !flag(f,"repaired_only") || truth(row,"repaired");
             case "linkage:" -> !flag(f,"unlinked_only") || truth(row,"unlinked");
             case "lifecycle:" -> !flag(f,"inverted_only") || truth(row,"inverted");
             case "sourcing:" -> !flag(f,"invalid_path_only") || truth(row,"invalid_path");
@@ -145,6 +146,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "cleaning:" -> "sku_code site_code history_day";
             case "linkage:" -> "order_line shipment_line pos_ref";
             case "lifecycle:" -> "product_code region_code lifecycle_node";
             case "sourcing:" -> "source_code product_code candidate_plant supply_period";
@@ -203,6 +205,13 @@ public abstract class PlanningReportController extends PlanningCommandController
                     count(result,"task_count",!rows.isEmpty() && rows.stream().noneMatch(r->truth(r,"code")),
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
+            }
+            case "cleaning:" -> {
+                var activeDays=rows.stream().filter(r->!"已冲销".equals(r.path("decision").asString(""))).toList();
+                long repaired=activeDays.stream().filter(r->truth(r,"repaired")).count();
+                result.put("day_count",activeDays.size()).put("repaired_count",repaired);
+                if (activeDays.isEmpty() || activeDays.stream().anyMatch(r->!r.has("repaired"))) result.putNull("repair_rate");
+                else result.put("repair_rate",BigDecimal.valueOf(100*repaired).divide(BigDecimal.valueOf(activeDays.size()),2,RoundingMode.HALF_EVEN));
             }
             case "linkage:" -> count(result,"unlinked_count",!rows.isEmpty() && rows.stream().allMatch(r->r.has("unlinked")),
                 rows.stream().filter(r->truth(r,"unlinked")).map(r->r.get("pos_ref")).distinct().count());

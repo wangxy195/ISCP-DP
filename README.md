@@ -14,7 +14,13 @@
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 19 个功能。
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 20 个功能。
+
+## S03 历史清洗与缺货标识
+
+[清洗工作台](http://127.0.0.1:15173/#/cleaning) · [Vue 页面](frontend/src/features/DP-02/DP-02-008/cleaning/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-02/DP-02-008/cleaning/) · [接口约定](contracts/openapi/DP-02-008.md) · [合成 CSV](tests/fixtures/DP-02-008/)
+
+启动时应用 V024。在「输入参数」预览训练值，在「信号差异」追溯缺货修补和样本。原始关账量用于精度评估。构建后运行 `bash scripts/platform_smoke.sh cleaning`，设置 `DP_CLEANING_SECONDS=900` 附加 15 分钟并发测试及万行核验。
 
 ## S03 订单、出货与 POS 关联
 
