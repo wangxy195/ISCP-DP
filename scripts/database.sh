@@ -96,3 +96,7 @@ if [[ "$(sql -Atc "select to_regclass('planning.cleaning_line') is null")" == t 
  bash scripts/database.sh backup
  sql -f database/migrations/platform/V024__history_cleaning.sql
 fi
+if [[ "$(sql -Atc "select to_regclass('planning.ledger_line') is null")" == t ]]; then
+ bash scripts/database.sh backup
+ sql -f database/migrations/platform/V025__signal_ledger.sql
+fi

@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "ledger:" -> !flag(f,"missing_only") || truth(row,"missing");
             case "cleaning:" -> !flag(f,"repaired_only") || truth(row,"repaired");
             case "linkage:" -> !flag(f,"unlinked_only") || truth(row,"unlinked");
             case "lifecycle:" -> !flag(f,"inverted_only") || truth(row,"inverted");
@@ -137,6 +138,8 @@ public abstract class PlanningReportController extends PlanningCommandController
         return Arrays.stream(fields.split(" ")).map(k->r.path(k).asString("")).toList();
     }
 
+    protected void summarizeSignals(List<ObjectNode> rows,ObjectNode result,boolean valid) {}
+
     protected void groups(List<ObjectNode> rows,ObjectNode result) {}
 
     protected void differences(List<ObjectNode> rows,JsonNode prior,ObjectNode result,Map<String,String> f,
@@ -146,6 +149,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "ledger:" -> "channel_code sku_code feed_code signal_day source_line";
             case "cleaning:" -> "sku_code site_code history_day";
             case "linkage:" -> "order_line shipment_line pos_ref";
             case "lifecycle:" -> "product_code region_code lifecycle_node";
@@ -206,6 +210,7 @@ public abstract class PlanningReportController extends PlanningCommandController
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
             }
+            case "ledger:" -> summarizeSignals(rows,result,valid);
             case "cleaning:" -> {
                 var activeDays=rows.stream().filter(r->!"已冲销".equals(r.path("decision").asString(""))).toList();
                 long repaired=activeDays.stream().filter(r->truth(r,"repaired")).count();

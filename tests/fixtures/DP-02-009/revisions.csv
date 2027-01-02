@@ -1,0 +1,3 @@
+source_ref,business_date,channel_code,sku_code,feed_code,signal_day,shipped_qty,sold_qty,activated_qty,ordered_qty,inventory_qty,inventory_at,source_line,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,DIRECT,K02,ERP,2027-04-01,80,65,50,100,30,2027-04-01T09:00:00+08:00,L,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,DIRECT,K02,ERP,2027-04-01,70,65,40,100,30,2027-04-01T08:00:00+08:00,L,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00

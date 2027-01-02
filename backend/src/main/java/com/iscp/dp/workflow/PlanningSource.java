@@ -12,7 +12,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
                              boolean valid,String hash,PlanningSource upstream) {
     private static final JsonMapper JSON=JsonMapper.builder().build();
     private static final Map<String,String> PARENTS=Map.ofEntries(
-        Map.entry("cleaning","linkage:"),Map.entry("linkage","orders:"),Map.entry("independent","demand:"),Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
+        Map.entry("ledger","linkage:"),Map.entry("cleaning","linkage:"),Map.entry("linkage","orders:"),Map.entry("independent","demand:"),Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
         Map.entry("handover","customer:"),Map.entry("calendar",""),Map.entry("cycle","calendar:"),
         Map.entry("freeze","cycle:"),Map.entry("template","freeze:"),Map.entry("submission","cycle:"),
         Map.entry("comparison","freeze:"),Map.entry("audit","comparison:"));
@@ -69,7 +69,9 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'cleaning:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'ledger:%' THEN
+                    (SELECT (to_jsonb(i)-'source_id')::text FROM planning.ledger_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'cleaning:%' THEN
                     (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('observations',coalesce((
                         SELECT jsonb_agg(to_jsonb(o)-'source_id' ORDER BY o.sku_code,o.site_code,o.history_day)
                         FROM planning.cleaning_observation o WHERE o.source_id=i.source_id AND o.received_at<=i.cutoff),'[]'::jsonb)))::text
@@ -133,7 +135,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
                     cutoff(cfg,kind);
                     hash=digest("DEMO-01",id,product,snapshot,cfg,start,end,parent.hash);
                 }
-                if (kind.equals("cleaning") || kind.equals("linkage")) valid&=cfg.path("unit").equals(parent.config.path("unit"))
+                if (kind.equals("ledger") || kind.equals("cleaning") || kind.equals("linkage")) valid&=cfg.path("unit").equals(parent.config.path("unit"))
                     && OffsetDateTime.parse(cfg.path("cutoff").asString()).isEqual(OffsetDateTime.parse(parent.config.path("cutoff").asString()));
                 if (kind.equals("independent")) valid&=cfg.path("unit").equals(parent.config.path("base_unit"));
                 if (kind.equals("orders")) valid&="订单".equals(parent.config.path("types").path("ORDER").asString(""))

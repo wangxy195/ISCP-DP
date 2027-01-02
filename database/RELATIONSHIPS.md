@@ -153,6 +153,9 @@ flowchart LR
   planning_independent_line --> dp_version_header
   planning_independent_source --> dp_source_registry
   planning_independent_source --> dp_source_registry
+  planning_ledger_line --> dp_version_header
+  planning_ledger_source --> dp_source_registry
+  planning_ledger_source --> planning_linkage_source
   planning_lifecycle_line --> dp_version_header
   planning_lifecycle_source --> dp_source_registry
   planning_linkage_bridge --> planning_linkage_source

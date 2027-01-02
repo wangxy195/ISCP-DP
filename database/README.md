@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-009 多信号账本|planning.ledger_source、planning.ledger_line、planning.linkage_source|
 |DP-02-008 历史清洗与缺货标识|planning.cleaning_source、planning.cleaning_observation、planning.cleaning_line、planning.linkage_source|
 |DP-02-007 订单、出货与 POS 关联|planning.linkage_source、planning.linkage_bridge、planning.linkage_line、planning.orders_source|
 |DP-02-006 生命周期接入|planning.lifecycle_source、planning.lifecycle_line、dp.product_path|
@@ -122,4 +123,12 @@ JOIN planning.cleaning_observation o USING(source_id)
 WHERE i.source_id='CLEAN-DEMO-01' AND o.received_at<=i.cutoff
   AND o.sku_code='K01' AND o.site_code='DC01'
 ORDER BY o.history_day;
+```
+
+## V025 多信号账本
+
+迁移前自动备份。planning.ledger_source 绑定上游关联截面、单位与截止时间。planning.ledger_line 按版本和物理行号保留输入原值，业务索引包含四键和来源行。有效修订、冲销及信号口径通过共享核验与发布记录追溯。参见[数据字典](DATA_DICTIONARY.md)和[接口说明](../contracts/openapi/DP-02-009.md)。
+
+```sql
+SELECT source_id, upstream, unit, cutoff FROM planning.ledger_source ORDER BY source_id;
 ```

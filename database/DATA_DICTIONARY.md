@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 133 张物理表、961 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 135 张物理表、985 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1960,6 +1960,54 @@ DP-02-004 独立需求导入 · 业务关系
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `FOREIGN KEY (upstream) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX independent_source_pkey ON planning.independent_source USING btree (source_id)`
+
+### planning.ledger_line
+
+DP-02-009 多信号账本 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|channel_code|text|否||渠道编码|
+|sku_code|text|否||SKU 编码|
+|feed_code|text|否||信号来源编码|
+|signal_day|text|否||信号日期|
+|shipped_qty|text|否||发运量原值|
+|sold_qty|text|否||售出量|
+|activated_qty|text|否||激活量|
+|ordered_qty|text|否||订购量原值|
+|inventory_qty|text|否||库存量|
+|inventory_at|text|否||库存有效时点|
+|source_line|text|否||业务来源行|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX ledger_business_key ON planning.ledger_line USING btree (version_id, channel_code, sku_code, feed_code, signal_day, source_line)`
+- `CREATE UNIQUE INDEX ledger_line_pkey ON planning.ledger_line USING btree (version_id, "position")`
+
+### planning.ledger_source
+
+DP-02-009 多信号账本 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES planning.linkage_source(source_id)`
+- `CREATE UNIQUE INDEX ledger_source_pkey ON planning.ledger_source USING btree (source_id)`
 
 ### planning.lifecycle_line
 
