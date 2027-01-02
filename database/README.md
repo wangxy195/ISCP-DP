@@ -188,3 +188,7 @@ JOIN planning.boxload_line l ON l.version_id=v.id
 WHERE s.source_id='BOXLOAD-DEMO-01'
 ORDER BY v.created DESC, l.position;
 ```
+
+## V030 Large-Bid 指定厂装载
+
+本地迁移前自动备份。`planning.largebidload_source` 固定 DP-03-002 截面、单位、截止时间和批次。`planning.largebidload_factory` 按来源、标段、项目、转单行和工厂记录制造资格，失效日不含当天。`planning.largebidload_line` 按版本与行序保存装载原文。项目 P200 与 PLANT-A 为合成样例，详见[数据字典](DATA_DICTIONARY.md)和[接口约定](../contracts/openapi/DP-15-002.md)。

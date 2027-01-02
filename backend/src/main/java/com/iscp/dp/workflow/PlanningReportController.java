@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "largebidload:" -> !flag(f,"suspended_only") || truth(row,"code");
             case "boxload:" -> !flag(f,"cross_level_only") || truth(row,"cross_level");
             case "largebid:" -> !flag(f,"overlap_only") || truth(row,"overlap_orders");
             case "opportunity:" -> !flag(f,"unphased_only") || truth(row,"unphased");
@@ -134,6 +135,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             if (rows.isEmpty()) result.putNull("rate");
             else result.put("rate",BigDecimal.valueOf(100*passed).divide(BigDecimal.valueOf(rows.size()),2,RoundingMode.HALF_EVEN));
         }
+        if (prefix.equals("largebidload:")) summarizeSignals(rows,result,!rows.isEmpty());
         if (prefix.equals("boxload:")) {
             if (rows.isEmpty() || rows.stream().anyMatch(r->truth(r,"code"))) result.putNull("cross_level_count");
             else result.put("cross_level_count",rows.stream().filter(r->truth(r,"cross_level")).count());
@@ -157,6 +159,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "largebidload:" -> "project_id plant_code delivery_batch";
             case "boxload:" -> "subgeo object_code forecast_period";
             case "largebid:" -> "bid_id project_id conversion_line";
             case "opportunity:" -> "opportunity_id product_code delivery_week";
@@ -222,7 +225,7 @@ public abstract class PlanningReportController extends PlanningCommandController
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
             }
-            case "boxload:","largebid:","opportunity:","attainment:","ledger:" -> summarizeSignals(rows,result,valid);
+            case "boxload:","largebidload:","largebid:","opportunity:","attainment:","ledger:" -> summarizeSignals(rows,result,valid);
             case "cleaning:" -> {
                 var activeDays=rows.stream().filter(r->!"已冲销".equals(r.path("decision").asString(""))).toList();
                 long repaired=activeDays.stream().filter(r->truth(r,"repaired")).count();

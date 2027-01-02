@@ -165,6 +165,10 @@ flowchart LR
   planning_largebid_order --> planning_largebid_source
   planning_largebid_project --> planning_largebid_source
   planning_largebid_source --> dp_source_registry
+  planning_largebidload_factory --> planning_largebidload_source
+  planning_largebidload_line --> dp_version_header
+  planning_largebidload_source --> dp_source_registry
+  planning_largebidload_source --> planning_largebid_source
   planning_ledger_line --> dp_version_header
   planning_ledger_source --> dp_source_registry
   planning_ledger_source --> planning_linkage_source

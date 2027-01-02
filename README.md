@@ -128,3 +128,9 @@ GitHub 版本仅包含工程代码、合成样例及工程文档。以下 PRD、
 在仓库根目录运行 `python3 scripts/catalog.py`。仅使用 Python 标准库，默认只读，核对 Excel、功能目录、PRD 标题编号及索引。
 
 `python3 scripts/catalog.py --init` 可补建缺失的模板并刷新生成的索引。已有 PRD 正文始终保留。若误删已编制的 PRD，请优先从版本历史恢复。工作簿升级时，先核对功能编号和旧目录迁移，再更新脚本中的版本与数量。已存在文档中的架构摘录需按版本人工核对。
+
+## S03 Large-Bid 指定厂装载
+
+[DP-15-002 工作台](http://127.0.0.1:15173/#/largebidload) · [Vue 页面](frontend/src/features/DP-15/DP-15-002/largebidload/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-15/DP-15-002/largebidload/) · [合成 CSV](tests/fixtures/DP-15-002/)
+
+V030 将指定厂资格和 DP-03-002 项目快照接入规划来源。模拟规则按项目、指定厂、交付批次核验资格。已含共识从普通分厂基数扣除，独立增量单列保留。PRD 当前为待评审稿，这些数量口径仍是模拟建议。运行 bash scripts/platform_smoke.sh largebidload 进行专项 API 与浏览器检查。

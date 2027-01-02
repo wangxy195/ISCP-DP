@@ -4,7 +4,7 @@ from pathlib import Path
 import psycopg
 
 root=Path(__file__).resolve().parents[1]
-domains=dict(boxload='DP-15-001 Box Forecast整机装载',largebid='DP-03-002 大单转预测及转单追踪',opportunity='DP-03-001 CRM商机加权与交付分期',attainment='DP-02-010 客户预测与兑现率',ledger='DP-02-009 多信号账本',cleaning='DP-02-008 历史清洗与缺货标识',linkage='DP-02-007 订单、出货与 POS 关联',lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
+domains=dict(largebidload='DP-15-002 Large-Bid指定厂装载',boxload='DP-15-001 Box Forecast整机装载',largebid='DP-03-002 大单转预测及转单追踪',opportunity='DP-03-001 CRM商机加权与交付分期',attainment='DP-02-010 客户预测与兑现率',ledger='DP-02-009 多信号账本',cleaning='DP-02-008 历史清洗与缺货标识',linkage='DP-02-007 订单、出货与 POS 关联',lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
     demand='DP-01-005 计量',handover='DP-01-009 岗位',calendar='DP-01-012 日历',cycle='DP-01-007 节奏',
     freeze='DP-01-008 冻结',template='DP-01-013 模板',submission='DP-01-011 提报',comparison='DP-09-001 比较',
     audit='DP-09-005 业务审计',quality='DP-10-005 主数据校验')
@@ -39,6 +39,7 @@ def purpose(schema,name):
     if name.startswith(('sale_','source_','version_')):return 'S02 共享来源与流程'
     return '平台基础、授权、审批和审计'
 
+labels.update(plant_name='指定厂名称',eligible='具备制造资格',upstream_source='大单来源截面',largebid_total='大单总量',included_consensus='已含共识')
 with psycopg.connect(host=str(root/'.runtime/postgres'),port=15432,user='dp_admin',dbname='dp_dev') as db:
     assert db.execute('show cluster_name').fetchone()[0]=='iscp_dp_local'
     rows=db.execute("""SELECT n.nspname,c.relname,a.attname,format_type(a.atttypid,a.atttypmod),

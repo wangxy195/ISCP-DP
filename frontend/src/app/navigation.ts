@@ -1,4 +1,5 @@
 import {Boxload} from '../features/DP-15/DP-15-001/boxload/Dp15001Page'
+import {Largebidload} from '../features/DP-15/DP-15-002/largebidload/Dp15002Page'
 import {Sourcing} from '../features/DP-02/DP-02-005/sourcing/Dp02005Page'
 import {Lifecycle} from '../features/DP-02/DP-02-006/lifecycle/Dp02006Page'
 import {Linkage} from '../features/DP-02/DP-02-007/linkage/Dp02007Page'
@@ -65,6 +66,7 @@ export const pages = [
   page(4,'opportunity','CRM商机加权与交付分期',Opportunity),
   page(4,'largebid','大单转预测及转单追踪',Largebid),
   page(5,'boxload','Box Forecast整机装载',Boxload),
+  page(5,'largebidload','Large-Bid指定厂装载',Largebidload),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

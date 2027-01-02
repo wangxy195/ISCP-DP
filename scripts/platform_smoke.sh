@@ -38,9 +38,10 @@ done
 run_browser(){
  node "scripts/$1-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
 }
-for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders independent sourcing lifecycle linkage cleaning ledger attainment opportunity largebid boxload}; do
+for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders independent sourcing lifecycle linkage cleaning ledger attainment opportunity largebid boxload largebidload}; do
  run_browser "$name"
  if [[ "$name" == boxload ]]; then backend/.venv/bin/python -u scripts/check_boxload.py; fi
+ if [[ "$name" == largebidload ]]; then backend/.venv/bin/python -u scripts/check_largebidload.py; fi
  if [[ "$name" == largebid ]]; then backend/.venv/bin/python -u scripts/check_largebid.py; fi
  if [[ "$name" == opportunity ]]; then backend/.venv/bin/python -u scripts/check_opportunity.py; fi
  if [[ "$name" == attainment ]]; then backend/.venv/bin/python -u scripts/check_attainment.py; fi

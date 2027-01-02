@@ -1,0 +1,4 @@
+source_ref,business_date,project_id,plant_code,delivery_batch,largebid_total,plant_name,included_consensus
+S02,2027-04-01,P999,PLANT-A,D03,200,A厂,是
+S03,2028-01-01,P200,PLANT-A,D03,200,A厂,是
+S04,2027-04-01,P200,PLANT-NO,D03,200,未授权厂,否

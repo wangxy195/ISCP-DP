@@ -33,3 +33,22 @@ target/
 *.pgpass
 *.bak
 .dbeaver/
+
+# Local business documents and acceptance evidence (AGENTS.md)
+/docs/prd/
+/docs/*.xlsx
+/docs/DP_PRD_FS_*
+/docs/DP_平台开发总计划_*
+/docs/architecture/README.md
+/docs/architecture/decisions/.gitkeep
+/docs/templates/PRD.md
+/docs/runbooks/.gitkeep
+/docs/runbooks/DP-??-???/
+/docs/runbooks/G1/
+/docs/runbooks/P01/
+/docs/runbooks/P02-P11/
+/docs/runbooks/F01-F06.md
+/docs/runbooks/F06-results.txt
+/docs/runbooks/S02.md
+/docs/runbooks/T[01][0-9].md
+/docs/runbooks/T[01][0-9]-results.txt

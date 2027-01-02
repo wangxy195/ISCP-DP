@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 148 张物理表、1108 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 151 张物理表、1133 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -2181,6 +2181,70 @@ DP-03-002 大单转预测及转单追踪 · 业务关系
 - `PRIMARY KEY (source_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX largebid_source_pkey ON planning.largebid_source USING btree (source_id)`
+
+### planning.largebidload_factory
+
+DP-15-002 Large-Bid指定厂装载 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|bid_id|text|是||标段|
+|project_id|text|是||项目编号|
+|conversion_line|text|是||转单行|
+|plant_code|text|是||plant code|
+|plant_name|text|是||指定厂名称|
+|valid_from|date|是||生效日|
+|valid_to|date|是||失效日（不含）|
+|eligible|boolean|是||具备制造资格|
+
+- `CHECK ((valid_to > valid_from))`
+- `PRIMARY KEY (source_id, bid_id, project_id, conversion_line, plant_code)`
+- `FOREIGN KEY (source_id) REFERENCES planning.largebidload_source(source_id)`
+- `CREATE UNIQUE INDEX largebidload_factory_pkey ON planning.largebidload_factory USING btree (source_id, bid_id, project_id, conversion_line, plant_code)`
+
+### planning.largebidload_line
+
+DP-15-002 Large-Bid指定厂装载 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|project_id|text|否||项目编号|
+|plant_code|text|否||plant code|
+|delivery_batch|text|否||交付批次|
+|largebid_total|text|否||大单总量|
+|plant_name|text|否||指定厂名称|
+|included_consensus|text|否||已含共识|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX largebidload_business_key ON planning.largebidload_line USING btree (version_id, project_id, plant_code, delivery_batch)`
+- `CREATE UNIQUE INDEX largebidload_line_pkey ON planning.largebidload_line USING btree (version_id, "position")`
+
+### planning.largebidload_source
+
+DP-15-002 Large-Bid指定厂装载 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream_source|text|是||大单来源截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+|load_id|text|是||装载号|
+|load_mode|text|是||装载模式|
+
+- `UNIQUE (load_id)`
+- `CHECK ((load_mode = ANY (ARRAY['FULL'::text, 'INCREMENTAL'::text])))`
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream_source) REFERENCES planning.largebid_source(source_id)`
+- `CREATE UNIQUE INDEX largebidload_source_load_id_key ON planning.largebidload_source USING btree (load_id)`
+- `CREATE UNIQUE INDEX largebidload_source_pkey ON planning.largebidload_source USING btree (source_id)`
 
 ### planning.ledger_line
 

@@ -23,7 +23,7 @@ final class PlanningInput {
         for (int i=0;i<names.length;i++) aliases.put(names[i],this.fields.get(i+2));
     }
 
-    boolean traced() { return Set.of("quality:","comparison:","audit:","boxload:","largebid:","opportunity:","attainment:","ledger:","cleaning:","linkage:","lifecycle:","sourcing:","independent:","orders:").contains(prefix); }
+    boolean traced() { return Set.of("quality:","comparison:","audit:","boxload:","largebidload:","largebid:","opportunity:","attainment:","ledger:","cleaning:","linkage:","lifecycle:","sourcing:","independent:","orders:").contains(prefix); }
 
     private static void valid(boolean ok) {
         if (!ok) throw new IllegalArgumentException("Invalid command");
@@ -56,6 +56,7 @@ final class PlanningInput {
             else {
                 valid(value.isString() || (value.isNumber() && (prefix.equals("customer:") ||
                     (prefix.equals("boxload:") && Set.of("cto_qty","mtm_qty").contains(field)) ||
+                    (prefix.equals("largebidload:") && field.equals("largebid_total")) ||
                     (prefix.equals("largebid:") && Set.of("forecast_qty","converted_qty","cancel_qty","change_seq").contains(field)) ||
                     (prefix.equals("opportunity:") && Set.of("remaining_qty","win_rate","week_count","change_seq").contains(field)) ||
                     (prefix.equals("attainment:") && Set.of("due_qty","shipped_qty","next_qty","change_seq").contains(field)) ||
@@ -96,7 +97,7 @@ final class PlanningInput {
         for (String k:COMMON) body.putNull(k);
         body.put("note","");
         if (traced()) body.putNull("release_id").putNull("payload_digest");
-        if (prefix.equals("boxload:")) body.put("incremental",false);
+        if (prefix.equals("largebidload:") || prefix.equals("boxload:")) body.put("incremental",false);
         if (prefix.equals("largebid:") || prefix.equals("opportunity:") || prefix.equals("attainment:") || prefix.equals("ledger:") || prefix.equals("cleaning:") || prefix.equals("linkage:") || prefix.equals("lifecycle:") || prefix.equals("orders:") || prefix.equals("sourcing:") || prefix.equals("independent:")) body.put("incremental",false);
         if (prefix.equals("template:")) body.put("mbg_confirm",false);
         if (prefix.equals("comparison:")) body.put("replace_snapshot",false).put("edit_leaf",false);
