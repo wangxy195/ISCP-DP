@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-007 订单、出货与 POS 关联|planning.linkage_source、planning.linkage_bridge、planning.linkage_line、planning.orders_source|
 |DP-02-006 生命周期接入|planning.lifecycle_source、planning.lifecycle_line、dp.product_path|
 |DP-02-005 外部供源信号|planning.sourcing_source、planning.sourcing_path、planning.sourcing_line、dp.product_path|
 |DP-02-004 独立需求导入|planning.independent_source、planning.independent_line、dp.version_header|
@@ -95,4 +96,16 @@ JOIN dp.source_registry s ON s.id=i.source_id
 JOIN dp.product_version v ON v.id=s.product_id
 WHERE s.model='MBG-DEMO' AND s.region='lifecycle:CN-E'
 ORDER BY i.cutoff;
+```
+
+## V023 订单、出货与 POS 关联
+
+迁移前自动备份。planning.linkage_source 关联区域授权和 DP-02-001 订单截面。planning.linkage_bridge 按截面、业务日、订单行、发运行、流水号保存授权份额，运行角色只读。planning.linkage_line 保留各阶段输入原值，主键为版本与物理行序。共享核验流程保存结果和发布事件。参见[数据字典](DATA_DICTIONARY.md)与[接口说明](../contracts/openapi/DP-02-007.md)。
+
+```sql
+SELECT i.upstream, i.cutoff, b.*
+FROM planning.linkage_source i
+JOIN planning.linkage_bridge b USING(source_id)
+WHERE i.source_id='LINK-DEMO-01'
+ORDER BY b.business_date,b.order_line;
 ```

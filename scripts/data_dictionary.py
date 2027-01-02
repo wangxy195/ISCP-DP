@@ -4,12 +4,12 @@ from pathlib import Path
 import psycopg
 
 root=Path(__file__).resolve().parents[1]
-domains=dict(lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
+domains=dict(linkage='DP-02-007 订单、出货与 POS 关联',lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
     demand='DP-01-005 计量',handover='DP-01-009 岗位',calendar='DP-01-012 日历',cycle='DP-01-007 节奏',
     freeze='DP-01-008 冻结',template='DP-01-013 模板',submission='DP-01-011 提报',comparison='DP-09-001 比较',
     audit='DP-09-005 业务审计',quality='DP-10-005 主数据校验')
 domains['import']='DP-01-005 导入来源'
-labels=dict(region_code='区域编码',launch_date='上市日',lifecycle_node='区域波次节点',end_date='退市截止日（含）',evaluation_date='阶段判定日',
+labels=dict(order_line='订单行编码',shipment_line='发运行编码',pos_ref='零售流水编码',pos_qty='终端售出量原值',link_share='授权关联份额',region_code='区域编码',launch_date='上市日',lifecycle_node='区域波次节点',end_date='退市截止日（含）',evaluation_date='阶段判定日',
  approval_status='节点批准状态',replacement_product='替代产品编码',source_code='来源编码',candidate_plant='候选厂',supply_period='供源期间',plant='外部建议工厂',
  source_hint='外部供源建议比例原值',available_qty='外部可供量原值',source_line='业务来源行',product_code='产品编码',customer_code='客户编码',demand_week='需求周',
  old_qty='原版量',new_qty='新版量',derived='派生标志',parent_ref='派生父项',upstream='上游截面',unit='计量单位',cutoff='截面截止时间',order_no='订单号',line_no='订单行号',delivery_batch='交付批次',ordered_qty='订购量原值',shipped_qty='发运量原值',

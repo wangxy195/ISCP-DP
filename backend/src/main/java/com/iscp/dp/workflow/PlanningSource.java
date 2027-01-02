@@ -12,7 +12,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
                              boolean valid,String hash,PlanningSource upstream) {
     private static final JsonMapper JSON=JsonMapper.builder().build();
     private static final Map<String,String> PARENTS=Map.ofEntries(
-        Map.entry("independent","demand:"),Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
+        Map.entry("linkage","orders:"),Map.entry("independent","demand:"),Map.entry("orders","demand:"),Map.entry("customer","channel:"),Map.entry("channel",""),Map.entry("demand","import:"),
         Map.entry("handover","customer:"),Map.entry("calendar",""),Map.entry("cycle","calendar:"),
         Map.entry("freeze","cycle:"),Map.entry("template","freeze:"),Map.entry("submission","cycle:"),
         Map.entry("comparison","freeze:"),Map.entry("audit","comparison:"));
@@ -24,6 +24,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             return reduced;
         }
         var copy=config.deepCopy();
+        if (prefix.equals("linkage:")) copy.remove("bridges");
         if (prefix.equals("lifecycle:") || prefix.equals("sourcing:")) copy.remove("paths");
         if (prefix.equals("audit:")) copy.remove("actions");
         return copy;
@@ -67,7 +68,12 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'lifecycle:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'linkage:%' THEN
+                    (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('bridges',coalesce((
+                        SELECT jsonb_agg(to_jsonb(b)-'source_id' ORDER BY b.order_line,b.shipment_line,b.pos_ref,b.business_date)
+                        FROM planning.linkage_bridge b WHERE b.source_id=i.source_id),'[]'::jsonb)))::text
+                     FROM planning.linkage_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'lifecycle:%' THEN
                     (SELECT jsonb_build_object('cutoff',i.cutoff,'paths',coalesce((
                         SELECT jsonb_agg(jsonb_build_object('sku',p.sku,'start',p.valid_from,'end',p.valid_to)
                             ORDER BY p.sku,p.valid_from,p.valid_to)
@@ -121,6 +127,8 @@ public record PlanningSource(String id,long product,String version,String snapsh
                     cutoff(cfg,kind);
                     hash=digest("DEMO-01",id,product,snapshot,cfg,start,end,parent.hash);
                 }
+                if (kind.equals("linkage")) valid&=cfg.path("unit").equals(parent.config.path("unit"))
+                    && OffsetDateTime.parse(cfg.path("cutoff").asString()).isEqual(OffsetDateTime.parse(parent.config.path("cutoff").asString()));
                 if (kind.equals("independent")) valid&=cfg.path("unit").equals(parent.config.path("base_unit"));
                 if (kind.equals("orders")) valid&="订单".equals(parent.config.path("types").path("ORDER").asString(""))
                     && cfg.path("unit").equals(parent.config.path("base_unit"));

@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 127 张物理表、906 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 130 张物理表、931 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1933,6 +1933,67 @@ DP-02-006 生命周期接入 · 业务关系
 - `PRIMARY KEY (source_id)`
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX lifecycle_source_pkey ON planning.lifecycle_source USING btree (source_id)`
+
+### planning.linkage_bridge
+
+DP-02-007 订单、出货与 POS 关联 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|business_date|date|是||业务日期原值|
+|order_line|text|是||订单行编码|
+|shipment_line|text|是||发运行编码|
+|pos_ref|text|是||零售流水编码|
+|link_share|numeric(9,8)|是||授权关联份额|
+
+- `CHECK (((link_share >= (0)::numeric) AND (link_share <= (1)::numeric)))`
+- `PRIMARY KEY (source_id, business_date, order_line, shipment_line, pos_ref)`
+- `FOREIGN KEY (source_id) REFERENCES planning.linkage_source(source_id)`
+- `CREATE UNIQUE INDEX linkage_bridge_pkey ON planning.linkage_bridge USING btree (source_id, business_date, order_line, shipment_line, pos_ref)`
+
+### planning.linkage_line
+
+DP-02-007 订单、出货与 POS 关联 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|order_line|text|否||订单行编码|
+|shipment_line|text|否||发运行编码|
+|pos_ref|text|否||零售流水编码|
+|ordered_qty|text|否||订购量原值|
+|shipped_qty|text|否||发运量原值|
+|pos_qty|text|否||终端售出量原值|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX linkage_business_key ON planning.linkage_line USING btree (version_id, order_line, shipment_line, pos_ref)`
+- `CREATE UNIQUE INDEX linkage_line_pkey ON planning.linkage_line USING btree (version_id, "position")`
+
+### planning.linkage_source
+
+DP-02-007 订单、出货与 POS 关联 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES planning.orders_source(source_id)`
+- `CREATE UNIQUE INDEX linkage_source_pkey ON planning.linkage_source USING btree (source_id)`
 
 ### planning.market
 
