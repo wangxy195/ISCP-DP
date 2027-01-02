@@ -38,8 +38,9 @@ done
 run_browser(){
  node "scripts/$1-browser.mjs" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$PWD"/tests/fixtures/DP-01-001
 }
-for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders independent sourcing lifecycle linkage cleaning ledger}; do
+for name in ${*:-t06 t07 t08 t09 quality audit sales channel customer demand handover calendar cycle freeze template submission comparison orders independent sourcing lifecycle linkage cleaning ledger attainment}; do
  run_browser "$name"
+ if [[ "$name" == attainment ]]; then backend/.venv/bin/python -u scripts/check_attainment.py; fi
  if [[ "$name" == ledger ]]; then backend/.venv/bin/python -u scripts/check_ledger.py; fi
  if [[ "$name" == cleaning ]]; then backend/.venv/bin/python -u scripts/check_cleaning.py; fi
  if [[ "$name" == linkage ]]; then backend/.venv/bin/python -u scripts/check_linkage.py; fi

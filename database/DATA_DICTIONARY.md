@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 135 张物理表、985 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 138 张物理表、1010 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -920,6 +920,67 @@ S02 共享来源与流程
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX sale_candidate ON dp.version_header USING btree (model, region) WHERE (state <> 'CONFIRMED'::text)`
 - `CREATE UNIQUE INDEX sale_version_pkey ON dp.version_header USING btree (id)`
+
+### planning.attainment_line
+
+DP-02-010 客户预测与兑现率 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|customer_code|text|否||客户编码|
+|sku_code|text|否||SKU 编码|
+|target_period|text|否||目标期|
+|lead_time|text|否||提前期编码|
+|due_qty|text|否||到期原报|
+|shipped_qty|text|否||发运量原值|
+|next_qty|text|否||下期原报|
+|source_line|text|否||业务来源行|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX attainment_business_key ON planning.attainment_line USING btree (version_id, customer_code, sku_code, target_period, lead_time, source_line)`
+- `CREATE UNIQUE INDEX attainment_line_pkey ON planning.attainment_line USING btree (version_id, "position")`
+
+### planning.attainment_period
+
+DP-02-010 客户预测与兑现率 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|target_period|text|是||目标期|
+|due_date|date|是||目标到期日|
+|closed_at|timestamp with time zone|否||关账时间|
+
+- `CHECK (((closed_at IS NULL) OR (((closed_at AT TIME ZONE 'Asia/Shanghai'::text))::date >= due_date)))`
+- `PRIMARY KEY (source_id, target_period)`
+- `FOREIGN KEY (source_id) REFERENCES planning.attainment_source(source_id)`
+- `CREATE UNIQUE INDEX attainment_period_pkey ON planning.attainment_period USING btree (source_id, target_period)`
+
+### planning.attainment_source
+
+DP-02-010 客户预测与兑现率 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `FOREIGN KEY (upstream) REFERENCES planning.orders_source(source_id)`
+- `CREATE UNIQUE INDEX attainment_source_pkey ON planning.attainment_source USING btree (source_id)`
 
 ### planning.audit
 

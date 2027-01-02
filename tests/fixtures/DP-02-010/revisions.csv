@@ -1,0 +1,3 @@
+source_ref,business_date,customer_code,sku_code,target_period,lead_time,due_qty,shipped_qty,next_qty,source_line,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,C01,K01,2027-03,L1,120,90,100,L,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,C01,K01,2027-03,L1,120,72,100,L,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00

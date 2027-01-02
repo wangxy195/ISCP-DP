@@ -73,6 +73,10 @@ flowchart LR
   dp_sale_event_header --> dp_version_header
   dp_source_registry --> dp_product_version
   dp_version_header --> dp_source_registry
+  planning_attainment_line --> dp_version_header
+  planning_attainment_period --> planning_attainment_source
+  planning_attainment_source --> dp_source_registry
+  planning_attainment_source --> planning_orders_source
   planning_audit --> dp_source_registry
   planning_audit_actions --> planning_audit
   planning_audit_actions --> dp_source_registry

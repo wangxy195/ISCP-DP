@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-010 客户预测与兑现率|planning.attainment_source、planning.attainment_period、planning.attainment_line、planning.orders_source|
 |DP-02-009 多信号账本|planning.ledger_source、planning.ledger_line、planning.linkage_source|
 |DP-02-008 历史清洗与缺货标识|planning.cleaning_source、planning.cleaning_observation、planning.cleaning_line、planning.linkage_source|
 |DP-02-007 订单、出货与 POS 关联|planning.linkage_source、planning.linkage_bridge、planning.linkage_line、planning.orders_source|
@@ -131,4 +132,14 @@ ORDER BY o.history_day;
 
 ```sql
 SELECT source_id, upstream, unit, cutoff FROM planning.ledger_source ORDER BY source_id;
+```
+
+## V026 客户预测与兑现率
+
+迁移前自动备份。planning.attainment_source 引用订单来源，planning.attainment_period 按截面与目标期绑定到期日和关账时间。planning.attainment_line 按版本和物理行序保留原报、对应出货和修订输入。核验结果与发布记录保留样本合计和建议。参见[数据字典](DATA_DICTIONARY.md)和[接口说明](../contracts/openapi/DP-02-010.md)。
+
+```sql
+SELECT s.source_id, s.upstream, s.cutoff, p.target_period, p.due_date, p.closed_at
+FROM planning.attainment_source s JOIN planning.attainment_period p USING(source_id)
+ORDER BY s.source_id, p.target_period;
 ```

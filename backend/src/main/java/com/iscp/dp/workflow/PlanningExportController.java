@@ -39,6 +39,10 @@ public abstract class PlanningExportController extends PlanningReportController 
         result.putNull("version_id").putNull("report").putNull("day").putNull("check_id").putNull("as_at");
         for (String key:TEXT) result.put(key,"");
         for (String key:FLAGS) result.put(key,false);
+        if (prefix.equals("attainment:")) {
+            for (String key:List.of("customer_code","sku_code","target_period","lead_time","period_from","period_to")) result.put(key,"");
+            result.put("sample_only",false);
+        }
         if (prefix.equals("ledger:")) {
             for (String key:List.of("channel_code","sku_code","feed_code","signal_day","signal_from","signal_to")) result.put(key,"");
             result.put("missing_only",false);
