@@ -1,0 +1,16 @@
+﻿编号,场景,预期,结果或证据,脚本
+AC01,读取授权来源与版本,显示来源声明及当前版本,通过，records 返回 3 个演示来源,scripts/check_boxload.py
+AC02,CTO 来源行预览,CTO 总量计入且构成不重复累计,通过，100 件与 60 件构成分离,scripts/check_boxload.py
+AC03,MTM 来源行预览,按 MTM 数量计入并映射产品族,通过，数量 60,scripts/check_boxload.py
+AC04,对象不在产品快照,拒绝并定位对象编码,通过，E104,scripts/check_boxload.py
+AC05,未声明层级来源,拒绝预览,通过，E104,scripts/check_boxload.py
+AC06,构成数量超过整机总量,拒绝该行,通过，E103,scripts/check_boxload.py
+AC07,缺少业务字段,拒绝并定位字段,通过，E102,scripts/check_boxload.py
+AC08,混合层级导致产品族重叠,核验报错且阻止送审,通过，错误行不允许送审,scripts/check_boxload.py
+AC09,核验后审批,审阅人确认并签收发布,通过，Chrome 与 API 流程,scripts/boxload-browser.mjs
+AC10,层级交叉报告,显示 CTO 与 MTM 重叠数并支持下钻,通过，报告计数及浏览器下钻,scripts/check_boxload.py
+AC11,来源声明 CN-W 的范围装载,保留 CN-E 已发布行,通过，跨范围检查,scripts/check_boxload.py
+AC12,INCREMENTAL 同键更新,替换同业务键并保留其他范围,通过，CN-W 数量更新,scripts/check_boxload.py
+AC13,FULL 同范围替换,替换声明范围且保留其他 SUBGEO,通过，CN-E 与 CN-W 结果核对,scripts/check_boxload.py
+AC14,受限身份查看,隐藏未授权指标和下载动作,通过，Chrome 受限视图,scripts/boxload-browser.mjs
+AC15,构建与全量回归,编译、测试、目录校验和前端构建通过,通过，完整命令结果见 results.txt,scripts/check.sh

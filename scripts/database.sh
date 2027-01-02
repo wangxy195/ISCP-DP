@@ -112,3 +112,8 @@ if [[ "$(sql -Atc "select to_regclass('planning.largebid_line') is null")" == t 
  bash scripts/database.sh backup
  sql -f database/migrations/platform/V028__large_bid.sql
 fi
+
+if [[ "$(sql -Atc "select to_regclass('planning.boxload_line') is null")" == t ]]; then
+ bash scripts/database.sh backup
+ sql -f database/migrations/platform/V029__box_forecast.sql
+fi

@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 146 张物理表、1087 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 148 张物理表、1108 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1051,6 +1051,55 @@ DP-09-005 业务审计 · 候选输入明细
 - `PRIMARY KEY (version_id, "position")`
 - `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
 - `CREATE UNIQUE INDEX audit_line_pkey ON planning.audit_line USING btree (version_id, "position")`
+
+### planning.boxload_line
+
+DP-15-001 Box Forecast整机装载 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|subgeo|text|否||SUBGEO|
+|object_code|text|否||CTO或MTM对象编码|
+|forecast_period|text|否||预测期间|
+|cto_qty|text|否||CTO总量|
+|mtm_qty|text|否||下属MTM构成量|
+|product_level|text|否||声明计量层|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE UNIQUE INDEX boxload_line_pkey ON planning.boxload_line USING btree (version_id, "position")`
+- `CREATE INDEX boxload_scope ON planning.boxload_line USING btree (version_id, subgeo, forecast_period, object_code)`
+
+### planning.boxload_source
+
+DP-15-001 Box Forecast整机装载 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+|load_id|text|是||装载号|
+|subgeo|text|是||SUBGEO|
+|forecast_period|text|是||预测期间|
+|product_level|text|是||声明计量层|
+|load_mode|text|是||装载模式|
+|included_mtm_qty|numeric(24,8)|是||included mtm qty|
+|included_ref|text|是||已含配置引用|
+
+- `CHECK ((included_mtm_qty >= (0)::numeric))`
+- `UNIQUE (load_id, subgeo, forecast_period)`
+- `CHECK ((load_mode = ANY (ARRAY['FULL'::text, 'INCREMENTAL'::text])))`
+- `PRIMARY KEY (source_id)`
+- `CHECK ((product_level = ANY (ARRAY['CTO'::text, 'MTM'::text, 'UNDECLARED'::text])))`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX boxload_source_load_id_subgeo_forecast_period_key ON planning.boxload_source USING btree (load_id, subgeo, forecast_period)`
+- `CREATE UNIQUE INDEX boxload_source_pkey ON planning.boxload_source USING btree (source_id)`
 
 ### planning.calendar
 

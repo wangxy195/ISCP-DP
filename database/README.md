@@ -21,6 +21,7 @@
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
 |DP-03-001 CRM商机加权与交付分期|planning.opportunity_source、planning.opportunity_project、planning.opportunity_line|
 |DP-03-002 大单转预测及转单追踪|planning.largebid_source、planning.largebid_project、planning.largebid_order、planning.largebid_conversion、planning.largebid_line|
+|DP-15-001 Box Forecast整机装载|planning.boxload_source、planning.boxload_line|
 |DP-02-010 客户预测与兑现率|planning.attainment_source、planning.attainment_period、planning.attainment_line、planning.orders_source|
 |DP-02-009 多信号账本|planning.ledger_source、planning.ledger_line、planning.linkage_source|
 |DP-02-008 历史清洗与缺货标识|planning.cleaning_source、planning.cleaning_observation、planning.cleaning_line、planning.linkage_source|
@@ -170,4 +171,20 @@ JOIN planning.largebid_project p USING(source_id,bid_id,project_id,conversion_li
 WHERE c.received_at <= cutoff AND p.received_at <= cutoff AND c.state='ACTIVE'
 GROUP BY source_id, order_ref, order_qty
 HAVING sum(share_qty)>order_qty;
+```
+
+## V029 Box Forecast整机装载
+
+迁移前自动备份。`planning.boxload_source` 固定来源声明的产品层级、SUBGEO、预测期间、装载模式和产品主数据上游截面。`planning.boxload_line` 以版本和物理行序保存原始字段，并按 SUBGEO、对象编码和期间建立索引。CTO 来源计入整机总量，MTM 构成保留为证据，不重复累加。FULL 仅替换声明范围，INCREMENTAL 按业务键更新。核验与发布记录沿用共享版本流程。详见[数据字典](DATA_DICTIONARY.md)和[接口约定](../contracts/openapi/DP-15-001.md)。
+
+```sql
+SELECT s.source_id, s.product_level, s.subgeo, s.forecast_period, s.load_mode,
+       l.position, l.object_code, l.product_level AS row_level, l.cto_qty, l.mtm_qty
+FROM planning.boxload_source s
+JOIN dp.source_registry r ON r.id=s.source_id
+JOIN dp.sale_version v ON v.model=r.model AND v.region='boxload:'||s.subgeo
+  AND v.source_id=s.source_id
+JOIN planning.boxload_line l ON l.version_id=v.id
+WHERE s.source_id='BOXLOAD-DEMO-01'
+ORDER BY v.created DESC, l.position;
 ```

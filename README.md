@@ -14,7 +14,13 @@
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 24 个功能。
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 25 个功能。
+
+## S03 Box Forecast 整机装载
+
+[Box Forecast 工作台](http://127.0.0.1:15173/#/boxload) · [Vue 页面](frontend/src/features/DP-15/DP-15-001/boxload/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-15/DP-15-001/boxload/) · [接口约定](contracts/openapi/DP-15-001.md) · [合成样例](tests/fixtures/DP-15-001/)
+
+启动时应用 V029。预览按来源声明的 CTO 或 MTM 层级计量，CTO 总量计入时 MTM 构成仅作证据。全量替换限定于来源声明的 SUBGEO 和期间，增量按 SUBGEO、对象和期间合并。运行 `DP_BOXLOAD_EVIDENCE="$PWD/docs/runbooks/DP-15-001" bash scripts/platform_smoke.sh boxload` 进行隔离库和浏览器验收。正式装载契约及业务签收仍待确认。
 
 ## S03 大单转预测及转单追踪
 

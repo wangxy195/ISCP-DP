@@ -1,3 +1,4 @@
+import {Boxload} from '../features/DP-15/DP-15-001/boxload/Dp15001Page'
 import {Sourcing} from '../features/DP-02/DP-02-005/sourcing/Dp02005Page'
 import {Lifecycle} from '../features/DP-02/DP-02-006/lifecycle/Dp02006Page'
 import {Linkage} from '../features/DP-02/DP-02-007/linkage/Dp02007Page'
@@ -30,7 +31,7 @@ import {Submission} from '../features/DP-01/DP-01-011/submission/Dp01011Page'
 import {Comparison} from '../features/DP-09/DP-09-001/comparison/Dp09001Page'
 import {BusinessAudit} from '../features/DP-09/DP-09-005/businessaudit/Dp09005Page'
 import {MasterQuality} from '../features/DP-10/DP-10-005/masterquality/Dp10005Page'
-export const groups = ['产品与市场','计划配置','发布与治理','需求信号与历史','商机转预测']
+export const groups = ['产品与市场','计划配置','发布与治理','需求信号与历史','商机转预测','预测装载与滚动']
 function page(group:number,key:string,label:string,component:Component) {
   return {group:groups[group],key,label,component}
 }
@@ -63,6 +64,7 @@ export const pages = [
   page(3,'attainment','客户预测与兑现率',Attainment),
   page(4,'opportunity','CRM商机加权与交付分期',Opportunity),
   page(4,'largebid','大单转预测及转单追踪',Largebid),
+  page(5,'boxload','Box Forecast整机装载',Boxload),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

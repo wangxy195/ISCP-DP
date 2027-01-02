@@ -81,6 +81,8 @@ flowchart LR
   planning_audit_actions --> planning_audit
   planning_audit_actions --> dp_source_registry
   planning_audit_line --> dp_version_header
+  planning_boxload_line --> dp_version_header
+  planning_boxload_source --> dp_source_registry
   planning_calendar --> dp_source_registry
   planning_calendar_line --> dp_version_header
   planning_calendar_locations --> planning_calendar

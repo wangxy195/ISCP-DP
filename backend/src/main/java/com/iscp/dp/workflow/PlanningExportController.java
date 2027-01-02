@@ -39,6 +39,10 @@ public abstract class PlanningExportController extends PlanningReportController 
         result.putNull("version_id").putNull("report").putNull("day").putNull("check_id").putNull("as_at");
         for (String key:TEXT) result.put(key,"");
         for (String key:FLAGS) result.put(key,false);
+        if (prefix.equals("boxload:")) {
+            for (String key:List.of("subgeo","object_code","forecast_period")) result.put(key,"");
+            result.put("cross_level_only",false);
+        }
         if (prefix.equals("largebid:")) {
             for (String key:List.of("bid_id","project_id","conversion_line")) result.put(key,"");
             result.put("overlap_only",false);

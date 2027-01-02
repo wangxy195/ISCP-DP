@@ -116,6 +116,10 @@ public abstract class PlanningCommandController extends RecordsController {
         return (ArrayNode)body.get("lines");
     }
 
+    protected ArrayNode prepareReplacement(Context c,PlanningSource source,ObjectNode body,ObjectNode doc,ArrayNode incoming) {
+        return incoming;
+    }
+
     protected void parent(PlanningSource source,ObjectNode doc) {}
     protected void window(JsonNode evidence) {}
     protected void validateReview(PlanningSource source,JsonNode report,Set<String> eligible) {}
@@ -136,7 +140,7 @@ public abstract class PlanningCommandController extends RecordsController {
             ensure(s.valid(),"E105");
             var doc=JSON.createObjectNode().put("base",gen).put("source_hash",s.hash()).put("round",0);
             doc.putArray("editors").add(user);
-            doc.set("lines",lines(s,body,null,c.region()));
+            doc.set("lines",prepareReplacement(c,s,body,null,lines(s,body,null,c.region())));
             parent(s,doc);
             UUID id=UUID.randomUUID();
             db.update("""
@@ -176,7 +180,7 @@ public abstract class PlanningCommandController extends RecordsController {
             ensure(s.valid() && s.hash().equals(doc.get("source_hash").asString()),"E105");
         if (op.equals("save")) {
             ensure(Set.of("DRAFT","READY","RETURNED").contains(state),"E106");
-            var rows=lines(s,body,doc,c.region());
+            var rows=prepareReplacement(c,s,body,doc,lines(s,body,doc,c.region()));
             if (!rows.equals(doc.get("lines")) || state.equals("RETURNED")) {
                 editors.add(user);
                 doc.set("editors",JSON.valueToTree(editors));
