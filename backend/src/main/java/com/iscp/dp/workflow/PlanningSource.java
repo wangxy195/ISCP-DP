@@ -23,7 +23,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             for (String key:List.of("day","window","owner","cutoff")) reduced.set(key,config.get(key));
             return reduced;
         }
-        if (prefix.equals("opportunity:")) {
+        if (prefix.equals("largebid:") || prefix.equals("opportunity:")) {
             var summary=JSON.createObjectNode();
             for (String key:List.of("cutoff","upstream","unit")) summary.set(key,config.get(key));
             return summary;
@@ -74,7 +74,17 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'opportunity:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'largebid:%' THEN
+                    (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object(
+                        'projects',coalesce((SELECT jsonb_agg(to_jsonb(p)-'source_id' ORDER BY p.bid_id,p.project_id,p.conversion_line)
+                            FROM planning.largebid_project p WHERE p.source_id=i.source_id AND p.received_at<=i.cutoff),'[]'::jsonb),
+                        'conversions',coalesce((SELECT jsonb_agg((to_jsonb(c)-'source_id')||jsonb_build_object('order_qty',o.order_qty) ORDER BY c.conversion_ref)
+                            FROM planning.largebid_conversion c JOIN planning.largebid_order o USING(source_id,order_ref)
+                            JOIN planning.largebid_project p
+                            USING(source_id,bid_id,project_id,conversion_line)
+                            WHERE c.source_id=i.source_id AND c.received_at<=i.cutoff AND p.received_at<=i.cutoff),'[]'::jsonb)))::text
+                     FROM planning.largebid_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'opportunity:%' THEN
                     (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('projects',coalesce((
                         SELECT jsonb_agg(to_jsonb(p)-'source_id' ORDER BY p.opportunity_id,p.product_code)
                         FROM planning.opportunity_project p WHERE p.source_id=i.source_id AND p.received_at<=i.cutoff),'[]'::jsonb)))::text
@@ -137,7 +147,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             String[] parts=region.split(":",2);
             String kind=parts.length==1?"":parts[0];
             PlanningSource parent=null;
-            if (kind.equals("opportunity") || kind.equals("lifecycle") || kind.equals("sourcing")) {
+            if (kind.equals("largebid") || kind.equals("opportunity") || kind.equals("lifecycle") || kind.equals("sourcing")) {
                 hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
             } else if (kind.equals("quality")) {
                 cutoff(cfg,kind);

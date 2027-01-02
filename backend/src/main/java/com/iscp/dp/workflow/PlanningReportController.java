@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "largebid:" -> !flag(f,"overlap_only") || truth(row,"overlap_orders");
             case "opportunity:" -> !flag(f,"unphased_only") || truth(row,"unphased");
             case "attainment:" -> !flag(f,"sample_only") || truth(row,"sample");
             case "ledger:" -> !flag(f,"missing_only") || truth(row,"missing");
@@ -151,6 +152,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "largebid:" -> "bid_id project_id conversion_line";
             case "opportunity:" -> "opportunity_id product_code delivery_week";
             case "attainment:" -> "customer_code sku_code target_period lead_time source_line";
             case "ledger:" -> "channel_code sku_code feed_code signal_day source_line";
@@ -214,7 +216,7 @@ public abstract class PlanningReportController extends PlanningCommandController
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
             }
-            case "opportunity:","attainment:","ledger:" -> summarizeSignals(rows,result,valid);
+            case "largebid:","opportunity:","attainment:","ledger:" -> summarizeSignals(rows,result,valid);
             case "cleaning:" -> {
                 var activeDays=rows.stream().filter(r->!"已冲销".equals(r.path("decision").asString(""))).toList();
                 long repaired=activeDays.stream().filter(r->truth(r,"repaired")).count();

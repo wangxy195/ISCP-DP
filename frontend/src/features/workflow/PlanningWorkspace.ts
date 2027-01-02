@@ -1,3 +1,4 @@
+import {largebidDemo,largebidHeader,largebidInputs,largebidProof,type LargebidProof} from '../DP-03/DP-03-002/largebid/Dp03002Largebid'
 import {opportunityDemo,opportunityHeader,opportunityInputs,opportunityProof,type OpportunityProof} from '../DP-03/DP-03-001/opportunity/Dp03001Opportunity'
 import {attainmentDemo,attainmentHeader,attainmentInputs,attainmentProof,type AttainmentProof} from '../DP-02/DP-02-010/attainment/Dp02010Attainment'
 import {ledgerDemo,ledgerHeader,ledgerInputs,ledgerProof,type LedgerProof} from '../DP-02/DP-02-009/ledger/Dp02009Ledger'
@@ -24,7 +25,7 @@ import {defineComponent,h,onMounted,onUnmounted,ref,type VNodeChild} from 'vue'
 import './PlanningWorkspace.css'
 
 type Line=Record<string,string>
-type Row=OpportunityProof&AttainmentProof&LedgerProof&CleaningProof&LinkageProof&LifecycleProof&SourcingProof&IndependentProof&OrderProof&QualityProof&AuditProof&ComparisonProof&SubmissionProof&TemplateProof&FreezeProof&CycleProof&CalendarProof&HandoverProof&DemandProof&CustomerProof&ChannelProof&{country:string;row:number;sku:string;region:string;day:string;first:string;last:string;source_ref:string;result_value:string;rule:string;
+type Row=LargebidProof&OpportunityProof&AttainmentProof&LedgerProof&CleaningProof&LinkageProof&LifecycleProof&SourcingProof&IndependentProof&OrderProof&QualityProof&AuditProof&ComparisonProof&SubmissionProof&TemplateProof&FreezeProof&CycleProof&CalendarProof&HandoverProof&DemandProof&CustomerProof&ChannelProof&{country:string;row:number;sku:string;region:string;day:string;first:string;last:string;source_ref:string;result_value:string;rule:string;
  code:string;field:string;reason:string;dc:string;channel:string;product_version:string;snapshot:string;previous?:string;
  raw:Line;path?:string[]|{family:string;model_code:string;mtm:string};permit?:{start:string;end:string;allow:boolean;sku:string}}
 type Target={release_id?:string;payload_digest?:string;receipt?:string;retry_seq?:number;target:string;status:string;seq:number;created:string}
@@ -48,15 +49,15 @@ const time=(x:string)=>new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shangh
 const table=(head:string[],rows:VNodeChild[][])=>h('div',{class:'table'},h('table',[
  h('thead',h('tr',head.map(x=>h('th',x)))),h('tbody',rows.map(row=>h('tr',row.map(x=>h('td',[x])))))
 ]))
-export function configuration(feature:string,kind:'opportunity'|'attainment'|'ledger'|'cleaning'|'linkage'|'lifecycle'|'sourcing'|'independent'|'orders'|'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
- const opportunity=kind==='opportunity',attainment=kind==='attainment',ledger=kind==='ledger',cleaning=kind==='cleaning',linkage=kind==='linkage',lifecycle=kind==='lifecycle',sourcing=kind==='sourcing',independent=kind==='independent',orders=kind==='orders',signals=opportunity||attainment||ledger||cleaning||linkage||lifecycle||sourcing||independent||orders
+export function configuration(feature:string,kind:'largebid'|'opportunity'|'attainment'|'ledger'|'cleaning'|'linkage'|'lifecycle'|'sourcing'|'independent'|'orders'|'sales'|'channel'|'customer'|'demand'|'handover'|'calendar'|'cycle'|'freeze'|'templates'|'submission'|'comparison'|'audit'|'quality'){
+ const largebid=kind==='largebid',opportunity=kind==='opportunity',attainment=kind==='attainment',ledger=kind==='ledger',cleaning=kind==='cleaning',linkage=kind==='linkage',lifecycle=kind==='lifecycle',sourcing=kind==='sourcing',independent=kind==='independent',orders=kind==='orders',signals=largebid||opportunity||attainment||ledger||cleaning||linkage||lifecycle||sourcing||independent||orders
  const channel=kind==='channel',customer=kind==='customer',demand=kind==='demand',handover=kind==='handover',calendar=kind==='calendar',cycle=kind==='cycle',freeze=kind==='freeze',templates=kind==='templates',submission=kind==='submission',comparison=kind==='comparison',audit=kind==='audit',quality=kind==='quality'
  const participants={u1:'U1 · 原岗',u2:'U2 · 接任',u3:'U3 · 申请人',u4:'U4 · 独立审批人'}
- const pageLabels=opportunity?[...tabs.slice(0,5),'转化检查','商机贡献','转单追踪']:signals?[...tabs.slice(0,5),'来源对账','信号差异','入账追踪']:quality?[...tabs.slice(0,5),'异常覆盖','风险变化','处置时效']:audit||comparison?[...tabs.slice(0,5),'发布校验','版本差异','执行跟踪']:tabs
- const personas=opportunity?{...labels,editor:'销售运营',reviewer:'销售经理 A',reviewer2:'销售经理 B'}:signals?{...labels,editor:'数据专员'}:quality?{...labels,editor:'需求计划员',reviewer:'计划主管 A',reviewer2:'计划主管 B'}:audit||comparison?{...labels,editor:'发布专员',reviewer:'发布负责人 A',reviewer2:'发布负责人 B'}:handover?{...labels,...participants}:customer?{...labels,manager:'客户经理 · 子户甲'}:labels
- const exceptionKey=opportunity?'unphased_only':attainment?'sample_only':ledger?'missing_only':cleaning?'repaired_only':linkage?'unlinked_only':lifecycle?'inverted_only':sourcing?'invalid_path_only':independent?'derived_only':orders?'negative_only':quality?'missing_only':audit?'missing_only':comparison?'inherited_only':submission?'overlap_only':templates?'override_only':freeze?'restricted_only':cycle?'late_only':handover?'orphan_only':demand?'unknown_only':customer?'conflicts_only':'unassigned_only'
- const demo=opportunity?opportunityDemo:attainment?attainmentDemo:ledger?ledgerDemo:cleaning?cleaningDemo:linkage?linkageDemo:lifecycle?lifecycleDemo:sourcing?sourcingDemo:independent?independentDemo:orders?orderDemo:quality?qualityDemo:audit?auditDemo:comparison?comparisonDemo:submission?submissionDemo:templates?templateDemo:freeze?freezeDemo:cycle?cycleDemo:calendar?calendarDemo:handover?handoverDemo:demand?demandDemo:customer?customerDemo:channel?channelDemo:saleDemo
- const dimension=opportunity?'opportunity_id':attainment?'sku_code':ledger?'sku_code':cleaning?'sku_code':linkage?'order_line':lifecycle?'product_code':sourcing?'source_code':independent?'source_line':orders?'order_no':quality?'master_version':audit?'object_id':comparison?'parent_version':submission?'level_id':templates?'template_id':freeze?'version_type':cycle?'bu':calendar?'location':handover?'post':demand?'measure_kind':customer?'group_id':channel?'channel_id':'sku'
+ const pageLabels=largebid||opportunity?[...tabs.slice(0,5),'转化检查','商机贡献','转单追踪']:signals?[...tabs.slice(0,5),'来源对账','信号差异','入账追踪']:quality?[...tabs.slice(0,5),'异常覆盖','风险变化','处置时效']:audit||comparison?[...tabs.slice(0,5),'发布校验','版本差异','执行跟踪']:tabs
+ const personas=largebid||opportunity?{...labels,editor:'销售运营',reviewer:'销售经理 A',reviewer2:'销售经理 B'}:signals?{...labels,editor:'数据专员'}:quality?{...labels,editor:'需求计划员',reviewer:'计划主管 A',reviewer2:'计划主管 B'}:audit||comparison?{...labels,editor:'发布专员',reviewer:'发布负责人 A',reviewer2:'发布负责人 B'}:handover?{...labels,...participants}:customer?{...labels,manager:'客户经理 · 子户甲'}:labels
+ const exceptionKey=largebid?'overlap_only':opportunity?'unphased_only':attainment?'sample_only':ledger?'missing_only':cleaning?'repaired_only':linkage?'unlinked_only':lifecycle?'inverted_only':sourcing?'invalid_path_only':independent?'derived_only':orders?'negative_only':quality?'missing_only':audit?'missing_only':comparison?'inherited_only':submission?'overlap_only':templates?'override_only':freeze?'restricted_only':cycle?'late_only':handover?'orphan_only':demand?'unknown_only':customer?'conflicts_only':'unassigned_only'
+ const demo=largebid?largebidDemo:opportunity?opportunityDemo:attainment?attainmentDemo:ledger?ledgerDemo:cleaning?cleaningDemo:linkage?linkageDemo:lifecycle?lifecycleDemo:sourcing?sourcingDemo:independent?independentDemo:orders?orderDemo:quality?qualityDemo:audit?auditDemo:comparison?comparisonDemo:submission?submissionDemo:templates?templateDemo:freeze?freezeDemo:cycle?cycleDemo:calendar?calendarDemo:handover?handoverDemo:demand?demandDemo:customer?customerDemo:channel?channelDemo:saleDemo
+ const dimension=largebid?'bid_id':opportunity?'opportunity_id':attainment?'sku_code':ledger?'sku_code':cleaning?'sku_code':linkage?'order_line':lifecycle?'product_code':sourcing?'source_code':independent?'source_line':orders?'order_no':quality?'master_version':audit?'object_id':comparison?'parent_version':submission?'level_id':templates?'template_id':freeze?'version_type':cycle?'bu':calendar?'location':handover?'post':demand?'measure_kind':customer?'group_id':channel?'channel_id':'sku'
  const choices=signals?[['','全部']]:quality?[['','全部'],['V08','V08']]:audit?[['','全部'],['PLAN','PLAN']]:comparison?[['','全部'],['V01','V01'],['V02','V02']]:submission?[['','全部'],['MODEL','机型'],['CUSTOMER','客户']]:templates?[['','全部'],['STANDARD','常规'],['PCG','PCG 专属']]:freeze?[['','全部'],['工作版','工作版'],['发布版','发布版'],['已确认','已确认']]:cycle?[['','全部'],['MBG','MBG']]:calendar?[['','全部'],['DC-CN','DC-CN'],['DC-SG','DC-SG']]:handover?[['','全部'],['PLAN','PLAN'],...Array.from({length:60},(_,i)=>['PLAN-'+(i+2),'PLAN-'+(i+2)])]:demand?[['','全部'],['总量','总量'],['增量','增量'],['参考','参考'],['订单','订单']]:customer?[['','全部'],['G0','G0'],['G1','G1'],['G2','G2']]:channel?[['','全部'],['EC','电商'],['DS','分销'],['OP','运营商']]:[['','全部'],['K01','K01'],['K02','K02']]
  return defineComponent({
  setup(_,{expose}){
@@ -72,7 +73,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
   const mbgConfirm=ref(false)
   const chain=ref<AuditHistory>(),historyFilter=ref('')
   const incremental=ref(false)
-  const signalLabels:Record<string,string>=opportunity?{product_code:'产品',delivery_week:'首交付周'}:attainment?{customer_code:'客户',target_period:'目标期',lead_time:'提前期',period_from:'起始月',period_to:'截止月'}:ledger?{channel_code:'渠道',feed_code:'来源',signal_day:'信号日期',signal_from:'起始日期',signal_to:'截止日期'}:cleaning?{site_code:'地点',history_day:'历史日'}:linkage?{shipment_line:'发运行',pos_ref:'零售流水'}:lifecycle?{region_code:'区域',lifecycle_node:'生命周期节点'}:sourcing?{product_code:'产品',candidate_plant:'候选厂',supply_period:'供源期间'}:independent?{product_code:'产品',customer_code:'客户',demand_week:'需求周'}:{line_no:'订单行',delivery_batch:'交付批次'}
+  const signalLabels:Record<string,string>=largebid?{project_id:'项目',conversion_line:'转单行'}:opportunity?{product_code:'产品',delivery_week:'首交付周'}:attainment?{customer_code:'客户',target_period:'目标期',lead_time:'提前期',period_from:'起始月',period_to:'截止月'}:ledger?{channel_code:'渠道',feed_code:'来源',signal_day:'信号日期',signal_from:'起始日期',signal_to:'截止日期'}:cleaning?{site_code:'地点',history_day:'历史日'}:linkage?{shipment_line:'发运行',pos_ref:'零售流水'}:lifecycle?{region_code:'区域',lifecycle_node:'生命周期节点'}:sourcing?{product_code:'产品',candidate_plant:'候选厂',supply_period:'供源期间'}:independent?{product_code:'产品',customer_code:'客户',demand_week:'需求周'}:{line_no:'订单行',delivery_batch:'交付批次'}
   const orderKeys=():Record<string,string>=>Object.fromEntries(Object.keys(signalLabels).map(k=>[k,'']))
   const orderQuery=ref(orderKeys()),orderReport=ref(orderKeys())
   function orderFields(fields:ReturnType<typeof orderKeys>){
@@ -373,7 +374,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
     fileLines.value=undefined;preview.value=undefined
     const lines=(await file.text()).trimEnd().split(/\r?\n/)
     const header=lines.shift()!.replace(/^\uFEFF/,'')
-    const signalHeader=opportunity?opportunityHeader:attainment?attainmentHeader:ledger?ledgerHeader:cleaning?cleaningHeader:linkage?linkageHeader:lifecycle?lifecycleHeader:sourcing?sourcingHeader:independent?independentHeader:orderHeader
+    const signalHeader=largebid?largebidHeader:opportunity?opportunityHeader:attainment?attainmentHeader:ledger?ledgerHeader:cleaning?cleaningHeader:linkage?linkageHeader:lifecycle?lifecycleHeader:sourcing?sourcingHeader:independent?independentHeader:orderHeader
     const simple=(attainment||ledger||sourcing||independent)&&header==='source_ref,business_date,k01,k02,k03,k04,x01,x02,x03'
     if(signals&&(simple||header===signalHeader)){
      if(!lines.length||lines.length>10000)throw Error('请选择 1 至 10,000 行')
@@ -392,7 +393,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
      fileLines.value=lines.map(line=>{
       const cols=line.split(',')
       if(cols.length!==8||line.includes('"'))throw Error('演示模板仅支持无引号的八列编码和日期')
-      const fields=opportunity?opportunityHeader.split(',').slice(0,8).join(','):cleaning?cleaningHeader.split(',').slice(0,8).join(','):linkage?linkageHeader.split(',').slice(0,8).join(','):lifecycle?lifecycleHeader.split(',').slice(0,8).join(','):orders?orderHeader.split(',').slice(0,8).join(','):quality?'source_ref,business_date,master_version,object_id,validity,expected,unique_valid,missing':audit?'source_ref,business_date,object_id,revision,request_no,before_value,after_value,request_ref':comparison?'source_ref,business_date,parent_version,range_id,leaf_key,base_qty,derived_qty,relation':submission?'source_ref,business_date,cycle_id,level_id,responsibility,plan_level,submit_level,child_count':templates?'source_ref,business_date,bu,template_id,rule_item,default_window,bu_window,category_window':freeze?'source_ref,business_date,version_type,bucket,role,ordinal,frozen,applicant':cycle?'source_ref,business_date,bu,cycle_id,stage,cutoff,lock,review':calendar?'source_ref,business_date,bu,mfg_week,fiscal_month,days_a,days_b,week_qty':handover?'source_ref,business_date,person,post,data_scope,outgoing,successor,handover_at':demand?'source_ref,business_date,origin,demand_type,unit,quantity,units_per_box,measure_kind':customer?'source_ref,business_date,sold_to_id,group_key,period,group_id,child_a,child_b':
+      const fields=largebid?largebidHeader.split(',').slice(0,8).join(','):opportunity?opportunityHeader.split(',').slice(0,8).join(','):cleaning?cleaningHeader.split(',').slice(0,8).join(','):linkage?linkageHeader.split(',').slice(0,8).join(','):lifecycle?lifecycleHeader.split(',').slice(0,8).join(','):orders?orderHeader.split(',').slice(0,8).join(','):quality?'source_ref,business_date,master_version,object_id,validity,expected,unique_valid,missing':audit?'source_ref,business_date,object_id,revision,request_no,before_value,after_value,request_ref':comparison?'source_ref,business_date,parent_version,range_id,leaf_key,base_qty,derived_qty,relation':submission?'source_ref,business_date,cycle_id,level_id,responsibility,plan_level,submit_level,child_count':templates?'source_ref,business_date,bu,template_id,rule_item,default_window,bu_window,category_window':freeze?'source_ref,business_date,version_type,bucket,role,ordinal,frozen,applicant':cycle?'source_ref,business_date,bu,cycle_id,stage,cutoff,lock,review':calendar?'source_ref,business_date,bu,mfg_week,fiscal_month,days_a,days_b,week_qty':handover?'source_ref,business_date,person,post,data_scope,outgoing,successor,handover_at':demand?'source_ref,business_date,origin,demand_type,unit,quantity,units_per_box,measure_kind':customer?'source_ref,business_date,sold_to_id,group_key,period,group_id,child_a,child_b':
        'source_ref,business_date,transaction_line,channel_key,day_key,store_id,transaction_type,channel_id'
       return Object.fromEntries(fields.split(',').map((k,i)=>[k,cols[i]]))
      })
@@ -413,6 +414,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
    h('select',{value:current,'aria-label':label,disabled:busy.value||disabled,onChange:(e:Event)=>set(value(e))},opts.map(([k,t])=>h('option',{value:k},t)))])
   const options=(xs:string[])=>xs.map(x=>[x,x])
   function proof(r:Row){
+   if(largebid)return largebidProof(r)
    if(opportunity)return opportunityProof(r)
    if(attainment)return attainmentProof(r)
    if(ledger)return ledgerProof(r)
@@ -477,13 +479,13 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
     ...(comparison?{edit_leaf:!fileLines.value&&!!v.id&&v.state!=='CONFIRMED'&&src.id===v.source_id}:{})})
    return [
     ...(signals?[
-     select(opportunity?'商机截面':attainment?'客户预测截面':ledger?'信号截面':cleaning?'历史截面':linkage?'关联截面':lifecycle?'生命周期截面':sourcing?'供源截面':independent?'需求截面':'订单截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
+     select(largebid?'大单截面':opportunity?'商机截面':attainment?'客户预测截面':ledger?'信号截面':cleaning?'历史截面':linkage?'关联截面':lifecycle?'生命周期截面':sourcing?'供源截面':independent?'需求截面':'订单截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
       sourceId.value=x;update('source_ref',r.source_ref)
      }),
-     (opportunity?opportunityInputs:attainment?attainmentInputs:ledger?ledgerInputs:cleaning?cleaningInputs:linkage?linkageInputs:lifecycle?lifecycleInputs:sourcing?sourcingInputs:independent?independentInputs:orderInputs)(r,update,busy.value||pending.value),
+     (largebid?largebidInputs:opportunity?opportunityInputs:attainment?attainmentInputs:ledger?ledgerInputs:cleaning?cleaningInputs:linkage?linkageInputs:lifecycle?lifecycleInputs:sourcing?sourcingInputs:independent?independentInputs:orderInputs)(r,update,busy.value||pending.value),
      h('label',[h('input',{type:'checkbox',checked:incremental.value,onChange:(e:Event)=>incremental.value=(e.target as HTMLInputElement).checked}),'增量追加至当前候选或上次确认版']),
      h('p',incremental.value?'预览仅计算单行，保存后按整版重检。':'全量将替换当前区域的候选明细，历史确认版保持不变。'),
-     btn(opportunity?'预览每周候选':attainment?'预览校准建议':ledger?'预览发运口径':cleaning?'预览训练值':linkage?'预览在途链差额':lifecycle?'预览阶段':sourcing?'预览供源建议':independent?'预览有效数量':'预览未交量',()=>run(async()=>{preview.value=await (await request('preview',{scope_id:scope,region,source_id:src.id,line:r})).json()}),!src.valid)
+     btn(largebid?'预览未转候选':opportunity?'预览每周候选':attainment?'预览校准建议':ledger?'预览发运口径':cleaning?'预览训练值':linkage?'预览在途链差额':lifecycle?'预览阶段':sourcing?'预览供源建议':independent?'预览有效数量':'预览未交量',()=>run(async()=>{preview.value=await (await request('preview',{scope_id:scope,region,source_id:src.id,line:r})).json()}),!src.valid)
     ]:quality?[
      select('映射截面',src.id,v.sources.map(s=>[s.id,s.id+' · '+s.config.cutoff+(s.valid?'':' · 已失效')]),x=>{
       sourceId.value=x;update('source_ref',r.source_ref)
@@ -555,7 +557,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
      h('p',(comparison?'同一候选单行保存只更新当前叶键。切换基版或导入文件将重建修改清单。':templates||signals?'':'单行保存将替换候选全部明细。')+'批量输入请使用 PRD '+(kind!=='sales'&&!independent&&!sourcing&&!ledger&&!attainment?'八':'九')+'列 CSV 模板。'),
      h('input',{type:'file',accept:'.csv',disabled:busy.value||pending.value,onChange:readFile}),
      fileLines.value?h('p','待保存 '+fileLines.value.length+' 行'):null,
-     conflict.value?h('p','保留输入 '+(opportunity?r.remaining_qty:attainment?r.next_qty:ledger?r.shipped_qty:cleaning?r.raw_qty:linkage?r.pos_qty:lifecycle?r.evaluation_date:sourcing?r.source_hint:independent?r.new_qty:orders?r.ordered_qty:quality?r.unique_valid:audit?r.after_value:comparison?r.derived_qty:submission?r.submit_level:templates?r.bu_window:freeze?r.frozen:cycle?r.cutoff:calendar?r.week_qty:handover?r.successor:demand?r.quantity:customer?r.sold_to_id:channel?r.transaction_line:r.demand_date)+'，服务端 '+(v.lines?.[0]?.[opportunity?'remaining_qty':attainment?'next_qty':ledger?'shipped_qty':cleaning?'raw_qty':linkage?'pos_qty':lifecycle?'evaluation_date':sourcing?'source_hint':independent?'new_qty':orders?'ordered_qty':quality?'unique_valid':audit?'after_value':comparison?'derived_qty':submission?'submit_level':templates?'bu_window':freeze?'frozen':cycle?'cutoff':calendar?'week_qty':handover?'successor':demand?'quantity':customer?'sold_to_id':channel?'transaction_line':'demand_date']||'—')+'，请刷新核对后重新预览'):null,
+     conflict.value?h('p','保留输入 '+(largebid?r.forecast_qty:opportunity?r.remaining_qty:attainment?r.next_qty:ledger?r.shipped_qty:cleaning?r.raw_qty:linkage?r.pos_qty:lifecycle?r.evaluation_date:sourcing?r.source_hint:independent?r.new_qty:orders?r.ordered_qty:quality?r.unique_valid:audit?r.after_value:comparison?r.derived_qty:submission?r.submit_level:templates?r.bu_window:freeze?r.frozen:cycle?r.cutoff:calendar?r.week_qty:handover?r.successor:demand?r.quantity:customer?r.sold_to_id:channel?r.transaction_line:r.demand_date)+'，服务端 '+(v.lines?.[0]?.[largebid?'forecast_qty':opportunity?'remaining_qty':attainment?'next_qty':ledger?'shipped_qty':cleaning?'raw_qty':linkage?'pos_qty':lifecycle?'evaluation_date':sourcing?'source_hint':independent?'new_qty':orders?'ordered_qty':quality?'unique_valid':audit?'after_value':comparison?'derived_qty':submission?'submit_level':templates?'bu_window':freeze?'frozen':cycle?'cutoff':calendar?'week_qty':handover?'successor':demand?'quantity':customer?'sold_to_id':channel?'transaction_line':'demand_date']||'—')+'，请刷新核对后重新预览'):null,
      btn(v.state==='CONFIRMED'?'派生新候选':'保存候选',()=>save(fileLines.value??[r]),
       !src.valid||!!v.id&&!['DRAFT','READY','RETURNED','CONFIRMED'].includes(v.state)||(!fileLines.value&&(!preview.value||!!preview.value.code&&!(submission&&preview.value.escalate_to))))
     ]):null
@@ -589,7 +591,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
    const ev=v.event
    const send=(t:Target,outcome?:string)=>execute(outcome?'demo/receipt':'retry',{event_id:ev?.id,target:t.target,outcome,...(signals||quality||audit||comparison?{release_id:t.release_id,payload_digest:t.payload_digest}:{})},t)
    return [
-    ev?h('p',(opportunity?'概率加权候选量':attainment?'原报与校准建议':ledger?'信号快照':cleaning?'可训练序列':linkage?'关联明细':lifecycle?'有效期快照':sourcing?'供源参考快照':independent?'独立需求候选':orders?'未交量与发运实绩':quality?'问题工单':audit?'变更链':comparison?'差异及派生版':submission?'提报模板':templates?'继承及覆盖清单':freeze?'状态转换矩阵':cycle?'DP周期':calendar?'日到周月季映射':handover?'DP权限策略':demand?'需求字典':customer?'客户计划节点':channel?'渠道汇总路径':'区域可售矩阵')+' · 第 '+ev.generation+' 代　事件 '+ev.id):h('p','当前版本尚未确认'),
+    ev?h('p',(largebid?'大单转化链':opportunity?'概率加权候选量':attainment?'原报与校准建议':ledger?'信号快照':cleaning?'可训练序列':linkage?'关联明细':lifecycle?'有效期快照':sourcing?'供源参考快照':independent?'独立需求候选':orders?'未交量与发运实绩':quality?'问题工单':audit?'变更链':comparison?'差异及派生版':submission?'提报模板':templates?'继承及覆盖清单':freeze?'状态转换矩阵':cycle?'DP周期':calendar?'日到周月季映射':handover?'DP权限策略':demand?'需求字典':customer?'客户计划节点':channel?'渠道汇总路径':'区域可售矩阵')+' · 第 '+ev.generation+' 代　事件 '+ev.id):h('p','当前版本尚未确认'),
     (signals||quality||audit||comparison)&&ev?h('details',[h('summary','发布批次与回执'),...ev.targets.map(t=>h('p',{style:'overflow-wrap:anywhere'},
      t.target+'　批次 '+t.release_id+'　重试 '+t.retry_seq+' 次　载荷摘要 '+t.payload_digest+'　回执 '+(t.receipt||'待签收')))]):null,
     ev?table(['接收方','状态','更新时间','本机模拟'],ev.targets.filter(t=>focus.value!=='pending'||t.status!=='acked').map(t=>[t.target,state[t.status],time(t.created),
@@ -603,7 +605,10 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
   }
   function rows(v:View,items:Row[],total:number){
    return [
-    items.length?opportunity?table(['引用','商机','产品','首交付周','未转余额','赢率','加权商机','上版首周','每周候选（首周）','未分期余额','处理'],items.map(r=>[
+    items.length?largebid?table(['引用','标段','项目','转单行','项目预测','已转订单','取消量','未转余额','上版候选','未转候选','处理'],items.map(r=>[
+     r.source_ref||'缺失',r.bid_id,r.project_id,r.conversion_line,r.forecast_qty??'—',r.converted_qty??'—',r.cancel_qty??'—',
+     r.balance_qty??'—',r.previous??'—',btn(r.result_value,()=>{detail.value=r}),r.decision||r.code
+    ])):opportunity?table(['引用','商机','产品','首交付周','未转余额','赢率','加权商机','上版首周','每周候选（首周）','未分期余额','处理'],items.map(r=>[
      r.source_ref||'缺失',r.opportunity_id,r.product_code,r.delivery_week,r.remaining_qty??'—',r.win_rate==null?'—':(Number(r.win_rate)*100).toFixed(2)+'%',
      r.weighted_qty??'—',r.previous??'—',btn(r.result_value,()=>{detail.value=r}),r.unphased_qty??'—',r.decision||r.code
     ])):attainment?table(['引用','客户','SKU','目标期','提前期','到期原报','对应出货','下期原报','客户兑现率','上版建议','校准建议'],items.map(r=>[
@@ -692,16 +697,16 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
    ]
   }
   function body(v:View):VNodeChild[]{
-   if(!v.metrics)return [h('p',opportunity?'当前身份无商机指标和明细权限':attainment?'当前身份无客户预测指标和明细权限':ledger?'当前身份无多信号指标和明细权限':cleaning?'当前身份无历史清洗指标和明细权限':linkage?'当前身份无交易关联指标和明细权限':lifecycle?'当前身份无生命周期指标和明细权限':sourcing?'当前身份无供源建议和明细权限':independent?'当前身份无独立需求数量和明细权限':orders?'当前身份无订单数量和明细权限':quality?'当前身份无主数据校验指标和明细权限':audit?'当前身份无审计指标和明细权限':comparison?'当前身份无版本指标和明细权限':submission?'当前身份无提报指标和明细权限':templates?'当前身份无模板指标和明细权限':freeze?'当前身份无冻结指标和明细权限':cycle?'当前身份无周期指标和明细权限':calendar?'当前身份无日历指标和明细权限':handover?'当前身份无交接指标和明细权限':demand?'当前身份无需求指标和明细权限':customer?'当前身份无客户指标和明细权限':channel?'当前身份无渠道指标和明细权限':'当前身份无可售指标和明细权限')]
+   if(!v.metrics)return [h('p',largebid?'当前身份无大单指标和明细权限':opportunity?'当前身份无商机指标和明细权限':attainment?'当前身份无客户预测指标和明细权限':ledger?'当前身份无多信号指标和明细权限':cleaning?'当前身份无历史清洗指标和明细权限':linkage?'当前身份无交易关联指标和明细权限':lifecycle?'当前身份无生命周期指标和明细权限':sourcing?'当前身份无供源建议和明细权限':independent?'当前身份无独立需求数量和明细权限':orders?'当前身份无订单数量和明细权限':quality?'当前身份无主数据校验指标和明细权限':audit?'当前身份无审计指标和明细权限':comparison?'当前身份无版本指标和明细权限':submission?'当前身份无提报指标和明细权限':templates?'当前身份无模板指标和明细权限':freeze?'当前身份无冻结指标和明细权限':cycle?'当前身份无周期指标和明细权限':calendar?'当前身份无日历指标和明细权限':handover?'当前身份无交接指标和明细权限':demand?'当前身份无需求指标和明细权限':customer?'当前身份无客户指标和明细权限':channel?'当前身份无渠道指标和明细权限':'当前身份无可售指标和明细权限')]
    if(page.value===1)return editor(v)
-   if(!v.id)return [h('p',opportunity?'暂无版本。请先预览每周候选。':attainment?'暂无版本。请先预览校准建议。':ledger?'暂无版本。请先预览发运口径。':cleaning?'暂无版本。请先预览训练值。':linkage?'暂无版本。请先预览在途链差额。':lifecycle?'暂无版本。请先预览生命周期阶段。':sourcing?'暂无版本。请先预览外部供源建议。':independent?'暂无版本。请先预览独立需求。':orders?'暂无版本。请先预览订单未交量。':quality?'暂无版本。可在输入参数中预览覆盖率。':audit?'暂无版本。可在输入参数中核对来源动作。':comparison?'暂无版本。可在输入参数中复制基版并预览版本差。':submission?'暂无版本。可在输入参数中预览任务数。':templates?'暂无版本。可在输入参数中预览生效窗。':freeze?'暂无版本。可在输入参数中预览编辑权。':cycle?'暂无版本。可在输入参数中预览缓冲天数。':calendar?'暂无版本。可在输入参数中预览财月切片。':handover?'暂无版本。可在输入参数中预览交接。':demand?'暂无版本。可在输入参数中预览折算。':customer?'暂无版本。可在输入参数中预览客户计划节点。':channel?'暂无版本。可在输入参数中预览渠道归属。':'暂无版本。可在输入参数中预览需求日和配送仓。'),v.roles.includes('editor')?btn('新建候选',()=>selectPage(1)):null]
+   if(!v.id)return [h('p',largebid?'暂无版本。请先预览未转候选。':opportunity?'暂无版本。请先预览每周候选。':attainment?'暂无版本。请先预览校准建议。':ledger?'暂无版本。请先预览发运口径。':cleaning?'暂无版本。请先预览训练值。':linkage?'暂无版本。请先预览在途链差额。':lifecycle?'暂无版本。请先预览生命周期阶段。':sourcing?'暂无版本。请先预览外部供源建议。':independent?'暂无版本。请先预览独立需求。':orders?'暂无版本。请先预览订单未交量。':quality?'暂无版本。可在输入参数中预览覆盖率。':audit?'暂无版本。可在输入参数中核对来源动作。':comparison?'暂无版本。可在输入参数中复制基版并预览版本差。':submission?'暂无版本。可在输入参数中预览任务数。':templates?'暂无版本。可在输入参数中预览生效窗。':freeze?'暂无版本。可在输入参数中预览编辑权。':cycle?'暂无版本。可在输入参数中预览缓冲天数。':calendar?'暂无版本。可在输入参数中预览财月切片。':handover?'暂无版本。可在输入参数中预览交接。':demand?'暂无版本。可在输入参数中预览折算。':customer?'暂无版本。可在输入参数中预览客户计划节点。':channel?'暂无版本。可在输入参数中预览渠道归属。':'暂无版本。可在输入参数中预览需求日和配送仓。'),v.roles.includes('editor')?btn('新建候选',()=>selectPage(1)):null]
    const r=v.report
    if(v.partial&&[4,7].includes(page.value))return [h('p','当前身份仅可查询授权子户量')]
    if(page.value===4)return delivery(v)
    if(page.value>=5){
     const q=report.value
     return [
-     page.value!==7?signals?orderFilter(opportunity?'筛选商机':attainment||ledger||cleaning?'筛选 SKU':linkage?'筛选订单行':lifecycle?'筛选产品':sourcing?'筛选来源编码':independent?'筛选来源行':'筛选订单号',filter.value,x=>filter.value=x):select(quality?'筛选主数据版':audit?'筛选对象':comparison?'筛选父版':submission?'筛选提报层级':templates?'筛选模板':freeze?'筛选版本类型':cycle?'筛选 BU':calendar?'筛选地点':handover?'筛选岗位':demand?'筛选计量属性':customer?'筛选集团':channel?'筛选渠道':'筛选 SKU',filter.value,choices,x=>{filter.value=x;offset.value=0;load()}):
+     page.value!==7?signals?orderFilter(largebid?'筛选标段':opportunity?'筛选商机':attainment||ledger||cleaning?'筛选 SKU':linkage?'筛选订单行':lifecycle?'筛选产品':sourcing?'筛选来源编码':independent?'筛选来源行':'筛选订单号',filter.value,x=>filter.value=x):select(quality?'筛选主数据版':audit?'筛选对象':comparison?'筛选父版':submission?'筛选提报层级':templates?'筛选模板':freeze?'筛选版本类型':cycle?'筛选 BU':calendar?'筛选地点':handover?'筛选岗位':demand?'筛选计量属性':customer?'筛选集团':channel?'筛选渠道':'筛选 SKU',filter.value,choices,x=>{filter.value=x;offset.value=0;load()}):
       h('label',['上海截止时点',h('input',{type:'datetime-local',value:cutoff.value,onChange:(e:Event)=>{cutoff.value=value(e);load()}})]),
      (kind!=='sales')&&page.value!==7?h('label',[customer?'期间':'业务日',h('input',{type:customer?'month':'date',value:reportDay.value,onChange:(e:Event)=>{reportDay.value=value(e);offset.value=0;load()}})]):null,
      ...(signals&&page.value!==7?orderFields(orderReport.value):[]),
@@ -722,6 +727,10 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
      ]):h('div',[
       q.partial?h('h2','授权子户明细'):page.value===5?h('div',[h('h2','合格率 '+(q.failure?'未完成':q.rate==null?'无样本':q.rate+'%')),
        btn('异常 '+(q.total-q.passed),()=>{page.value=2;offset.value=0;focus.value='errors';load()},q.total===q.passed)]):
+       largebid?h('div',[
+        h('h2','重叠转单数 '+(!q.total?'无样本':q.overlap_count??'未核实')),
+        h('p','超量订单按订单号去重。点击未转候选查看分批转单、订单消耗及挂起原因。'),
+        btn(exceptions.value?'返回全部明细':'仅看重叠转单',()=>{exceptions.value=!exceptions.value;offset.value=0;load()})]):
        opportunity?h('div',[
         h('h2','未分期余额 '+(!q.total?'无样本':q.unphased_total==null?'未核实':q.unphased_total+' 件')),
         h('p','按首交付周筛选商机，点击首周候选查看全部分期。已转订单及指定大单不参与普通候选。'),
@@ -785,7 +794,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
    const editable=v.roles.includes('editor')
    return [
     page.value===0?h('div',[
-     signals?orderFilter(opportunity?'商机筛选':attainment||ledger||cleaning?'SKU 筛选':linkage?'订单行筛选':lifecycle?'产品筛选':sourcing?'来源编码筛选':independent?'来源行筛选':'订单号筛选',querySku.value,x=>querySku.value=x):select(quality?'主数据版筛选':audit?'对象筛选':comparison?'父版筛选':submission?'提报层级筛选':templates?'模板筛选':freeze?'版本类型筛选':cycle?'BU 筛选':calendar?'地点筛选':handover?'岗位筛选':demand?'计量属性筛选':customer?'集团筛选':channel?'渠道筛选':'产品筛选',querySku.value,choices,x=>{querySku.value=x;offset.value=0;load()}),
+     signals?orderFilter(largebid?'标段筛选':opportunity?'商机筛选':attainment||ledger||cleaning?'SKU 筛选':linkage?'订单行筛选':lifecycle?'产品筛选':sourcing?'来源编码筛选':independent?'来源行筛选':'订单号筛选',querySku.value,x=>querySku.value=x):select(quality?'主数据版筛选':audit?'对象筛选':comparison?'父版筛选':submission?'提报层级筛选':templates?'模板筛选':freeze?'版本类型筛选':cycle?'BU 筛选':calendar?'地点筛选':handover?'岗位筛选':demand?'计量属性筛选':customer?'集团筛选':channel?'渠道筛选':'产品筛选',querySku.value,choices,x=>{querySku.value=x;offset.value=0;load()}),
      (customer||channel)?h('label',[customer?'售达方':'交易行',h('input',{value:transaction.value,onChange:(e:Event)=>{transaction.value=value(e);offset.value=0;load()}})]):null,
      ...(signals?orderFields(orderQuery.value):[]),
      ...(quality?qualityFields(qualityQuery.value):[]),
@@ -807,6 +816,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
     r?h('p','受检 '+r.checked+' 行　·　合格 '+r.passed+'　·　异常 '+r.errors+'　·　同值去重 '+(r.duplicates??0)+'　·　'+(r.failure?.code??'DEMO-01')):null,
     ...(r?rows(v,focus.value==='errors'?r.rows.filter(x=>x.code):r.rows,v.total):[
      h('p',v.state==='CHECKING'?'核验中，请稍候':'尚未执行核验'),
+     largebid?table(['引用','业务日','标段','项目','转单行','项目预测','已转订单','取消项目量','修订'],v.lines.map(x=>[x.source_ref,x.business_date,x.bid_id,x.project_id,x.conversion_line,x.forecast_qty,x.converted_qty,x.cancel_qty,x.change_seq])):
      opportunity?table(['引用','业务日','商机','产品','首交付周','商机余量','赢率','交付周数','修订'],v.lines.map(x=>[x.source_ref,x.business_date,x.opportunity_id,x.product_code,x.delivery_week,x.remaining_qty,x.win_rate,x.week_count,x.change_seq])):
      attainment?table(['引用','业务日','客户','SKU','目标期','提前期','到期原报','对应出货','下期原报','修订'],v.lines.map(x=>[x.source_ref,x.business_date,x.customer_code,x.sku_code,x.target_period,x.lead_time,x.due_qty,x.shipped_qty,x.next_qty,x.change_seq])):
      ledger?table(['引用','业务日','渠道','SKU','来源','信号日期','发运','售出','激活','修订'],v.lines.map(x=>[x.source_ref,x.business_date,x.channel_code,x.sku_code,x.feed_code,x.signal_day,x.shipped_qty,x.sold_qty,x.activated_qty,x.change_seq])):
@@ -838,7 +848,7 @@ export function configuration(feature:string,kind:'opportunity'|'attainment'|'le
   onUnmounted(()=>{seq++;clearTimeout(timer);clearInterval(refresh)})
   return ()=>h('section',{class:'sales'},[
    h('header',feature+'　 /　 MBG-DEMO　 /　 本地模拟'),
-   h('h1',opportunity?'CRM商机加权与交付分期':attainment?'客户预测与兑现率':ledger?'多信号账本':cleaning?'历史清洗与缺货标识':linkage?'订单、出货与 POS 关联':lifecycle?'生命周期接入':sourcing?'外部供源信号接入':independent?'独立需求导入':orders?'订单与出货接入':quality?'计划主数据校验':audit?'业务审计与追溯':comparison?'版本复制与比较':submission?'预测流程与提报层级':templates?'BU流程与策略模板':freeze?'版本与冻结策略':cycle?'周月节奏与截止日':calendar?'BU日历与部分周映射':handover?'岗位授权与交接':demand?'需求类型与计量属性':customer?'客户层级与计划范围':channel?'渠道归属映射':'区域与可售范围'),
+   h('h1',largebid?'大单转预测及转单追踪':opportunity?'CRM商机加权与交付分期':attainment?'客户预测与兑现率':ledger?'多信号账本':cleaning?'历史清洗与缺货标识':linkage?'订单、出货与 POS 关联':lifecycle?'生命周期接入':sourcing?'外部供源信号接入':independent?'独立需求导入':orders?'订单与出货接入':quality?'计划主数据校验':audit?'业务审计与追溯':comparison?'版本复制与比较':submission?'预测流程与提报层级':templates?'BU流程与策略模板':freeze?'版本与冻结策略':cycle?'周月节奏与截止日':calendar?'BU日历与部分周映射':handover?'岗位授权与交接':demand?'需求类型与计量属性':customer?'客户层级与计划范围':channel?'渠道归属映射':'区域与可售范围'),
    select('演示身份',actor.value,Object.entries(personas),x=>{actor.value=x;resetScope()}),
    regions.value.length?select('销售区',region,options(regions.value),x=>{if(!leave()){load();return}region=x;resetScope()}):null,
    view.value?.versions.length?select('版本',version.value,view.value.versions.map(v=>[v.id,v.id.slice(0,8)+' · r'+v.rev+' · '+state[v.state]]),

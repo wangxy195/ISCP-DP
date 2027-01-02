@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 141 张物理表、1044 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 146 张物理表、1087 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -2021,6 +2021,117 @@ DP-02-004 独立需求导入 · 业务关系
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `FOREIGN KEY (upstream) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX independent_source_pkey ON planning.independent_source USING btree (source_id)`
+
+### planning.largebid_conversion
+
+DP-03-002 大单转预测及转单追踪 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|conversion_ref|text|是||转换引用|
+|bid_id|text|是||标段|
+|project_id|text|是||项目编号|
+|conversion_line|text|是||转单行|
+|order_ref|text|是||已转订单引用|
+|share_qty|numeric(24,8)|是||分配量|
+|state|text|是||流程状态|
+|owner_ref|text|否||项目负责人确认引用|
+|consumption_ref|text|否||已发布预测的订单消耗引用|
+|received_at|timestamp with time zone|是||来源接收时间|
+
+- `CHECK (((state = ANY (ARRAY['RESTORE'::text, 'WITHHOLD'::text])) = (NULLIF(TRIM(BOTH FROM owner_ref), ''::text) IS NOT NULL)))`
+- `PRIMARY KEY (source_id, conversion_ref)`
+- `CHECK ((share_qty > (0)::numeric))`
+- `FOREIGN KEY (source_id, bid_id, project_id, conversion_line) REFERENCES planning.largebid_project(source_id, bid_id, project_id, conversion_line)`
+- `UNIQUE (source_id, consumption_ref)`
+- `FOREIGN KEY (source_id, order_ref) REFERENCES planning.largebid_order(source_id, order_ref)`
+- `CHECK ((state = ANY (ARRAY['ACTIVE'::text, 'PENDING'::text, 'RESTORE'::text, 'WITHHOLD'::text])))`
+- `CREATE UNIQUE INDEX largebid_conversion_pkey ON planning.largebid_conversion USING btree (source_id, conversion_ref)`
+- `CREATE UNIQUE INDEX largebid_conversion_source_id_consumption_ref_key ON planning.largebid_conversion USING btree (source_id, consumption_ref)`
+
+### planning.largebid_line
+
+DP-03-002 大单转预测及转单追踪 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|bid_id|text|否||标段|
+|project_id|text|否||项目编号|
+|conversion_line|text|否||转单行|
+|forecast_qty|text|否||项目预测|
+|converted_qty|text|否||已转订单量|
+|cancel_qty|text|否||取消项目量|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX largebid_business_key ON planning.largebid_line USING btree (version_id, bid_id, project_id, conversion_line)`
+- `CREATE UNIQUE INDEX largebid_line_pkey ON planning.largebid_line USING btree (version_id, "position")`
+
+### planning.largebid_order
+
+DP-03-002 大单转预测及转单追踪 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|order_ref|text|是||已转订单引用|
+|order_qty|numeric(24,8)|是||订单量|
+
+- `CHECK ((order_qty > (0)::numeric))`
+- `PRIMARY KEY (source_id, order_ref)`
+- `FOREIGN KEY (source_id) REFERENCES planning.largebid_source(source_id)`
+- `CREATE UNIQUE INDEX largebid_order_pkey ON planning.largebid_order USING btree (source_id, order_ref)`
+
+### planning.largebid_project
+
+DP-03-002 大单转预测及转单追踪 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|bid_id|text|是||标段|
+|project_id|text|是||项目编号|
+|conversion_line|text|是||转单行|
+|opportunity_id|text|是||商机编码|
+|delivery_batch|text|是||交付批次|
+|forecast_qty|numeric(24,8)|是||项目预测|
+|cancel_qty|numeric(24,8)|是||取消项目量|
+|win_rate|numeric(9,8)|是||校准赢率|
+|received_at|timestamp with time zone|是||来源接收时间|
+
+- `CHECK (((cancel_qty >= (0)::numeric) AND (cancel_qty <= forecast_qty)))`
+- `CHECK ((forecast_qty >= (0)::numeric))`
+- `PRIMARY KEY (source_id, bid_id, project_id, conversion_line)`
+- `FOREIGN KEY (source_id) REFERENCES planning.largebid_source(source_id)`
+- `UNIQUE (source_id, project_id, delivery_batch)`
+- `CHECK (((win_rate >= (0)::numeric) AND (win_rate <= (1)::numeric)))`
+- `CREATE UNIQUE INDEX largebid_project_pkey ON planning.largebid_project USING btree (source_id, bid_id, project_id, conversion_line)`
+- `CREATE UNIQUE INDEX largebid_project_source_id_project_id_delivery_batch_key ON planning.largebid_project USING btree (source_id, project_id, delivery_batch)`
+
+### planning.largebid_source
+
+DP-03-002 大单转预测及转单追踪 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX largebid_source_pkey ON planning.largebid_source USING btree (source_id)`
 
 ### planning.ledger_line
 
