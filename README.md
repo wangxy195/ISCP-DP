@@ -14,7 +14,13 @@
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 17 个功能。
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 18 个功能。
+
+## S03 生命周期接入
+
+[生命周期工作台](http://127.0.0.1:15173/#/lifecycle) · [Vue 页面](frontend/src/features/DP-02/DP-02-006/lifecycle/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-02/DP-02-006/lifecycle/) · [接口约定](contracts/openapi/DP-02-006.md) · [合成 CSV](tests/fixtures/DP-02-006/)
+
+启动脚本应用 V022。在「输入参数」预览区域波次，在「信号差异」查看阶段及倒置原因。构建后运行 `bash scripts/platform_smoke.sh lifecycle` 做隔离验证，设置 `DP_LIFECYCLE_SECONDS=900` 附加 15 分钟并发测试及万行核验。
 
 ## S03 外部供源信号接入
 

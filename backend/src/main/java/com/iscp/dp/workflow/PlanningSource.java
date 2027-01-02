@@ -24,7 +24,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             return reduced;
         }
         var copy=config.deepCopy();
-        if (prefix.equals("sourcing:")) copy.remove("paths");
+        if (prefix.equals("lifecycle:") || prefix.equals("sourcing:")) copy.remove("paths");
         if (prefix.equals("audit:")) copy.remove("actions");
         return copy;
     }
@@ -67,7 +67,13 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'sourcing:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'lifecycle:%' THEN
+                    (SELECT jsonb_build_object('cutoff',i.cutoff,'paths',coalesce((
+                        SELECT jsonb_agg(jsonb_build_object('sku',p.sku,'start',p.valid_from,'end',p.valid_to)
+                            ORDER BY p.sku,p.valid_from,p.valid_to)
+                        FROM dp.product_path p WHERE p.version_id=s.product_id AND p.in_scope),'[]'::jsonb))::text
+                     FROM planning.lifecycle_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'sourcing:%' THEN
                     (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('paths',coalesce((
                         SELECT jsonb_agg(jsonb_build_object('source_code',p.source_code,'product_code',p.product_code,
                             'plant',p.plant,'start',greatest(p.valid_from,m.valid_from),'end',least(p.valid_to,m.valid_to))
@@ -102,7 +108,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             String[] parts=region.split(":",2);
             String kind=parts.length==1?"":parts[0];
             PlanningSource parent=null;
-            if (kind.equals("sourcing")) {
+            if (kind.equals("lifecycle") || kind.equals("sourcing")) {
                 hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
             } else if (kind.equals("quality")) {
                 cutoff(cfg,kind);

@@ -84,3 +84,7 @@ if [[ "$(sql -Atc "select to_regclass('planning.sourcing_line') is null")" == t 
  bash scripts/database.sh backup
  sql -f database/migrations/platform/V021__sourcing_signals.sql
 fi
+if [[ "$(sql -Atc "select to_regclass('planning.lifecycle_line') is null")" == t ]]; then
+ bash scripts/database.sh backup
+ sql -f database/migrations/platform/V022__lifecycle_signals.sql
+fi

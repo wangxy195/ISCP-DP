@@ -19,6 +19,7 @@
 |DP-01-002 至 005|planning.market_*、channel_*、customer_*、demand_*、import_*|
 |DP-01-007 至 009|planning.cycle_*、freeze_*、handover_*|
 |DP-01-011 至 013|planning.submission_*、calendar_*、template_*|
+|DP-02-006 生命周期接入|planning.lifecycle_source、planning.lifecycle_line、dp.product_path|
 |DP-02-005 外部供源信号|planning.sourcing_source、planning.sourcing_path、planning.sourcing_line、dp.product_path|
 |DP-02-004 独立需求导入|planning.independent_source、planning.independent_line、dp.version_header|
 |DP-02-001 订单与出货|planning.orders_source、planning.orders_line、dp.version_header|
@@ -81,4 +82,17 @@ JOIN dp.product_version v ON v.id=s.product_id
 JOIN planning.sourcing_path p ON i.source_id=p.source_id
 WHERE s.model='MBG-DEMO' AND s.region='sourcing:CN-E'
 ORDER BY i.source_id, p.source_code, p.product_code, p.plant, p.valid_from;
+```
+
+## V022 生命周期接入
+
+迁移前由 scripts/database.sh 备份。planning.lifecycle_source 通过 dp.source_registry 关联产品版本与授权区域，cutoff 保存含时区的截止时刻。planning.lifecycle_line 用版本和物理行序定位输入，按产品、区域、节点建立联合索引。日期和时间保留来源文本，支持逐行回显格式错误。核验、事件和签收使用共享流程表。参见[字段字典](DATA_DICTIONARY.md)和[接口说明](../contracts/openapi/DP-02-006.md)。
+
+```sql
+SELECT s.id, s.region, v.version_code, i.cutoff
+FROM planning.lifecycle_source i
+JOIN dp.source_registry s ON s.id=i.source_id
+JOIN dp.product_version v ON v.id=s.product_id
+WHERE s.model='MBG-DEMO' AND s.region='lifecycle:CN-E'
+ORDER BY i.cutoff;
 ```

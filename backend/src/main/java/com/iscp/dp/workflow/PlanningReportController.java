@@ -50,6 +50,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> !flag(f,"unassigned_only") || !truth(row,"channel_id");
             case "customer:" -> !flag(f,"conflicts_only") || truth(row,"cross_group");
             case "demand:" -> !flag(f,"unknown_only") || truth(row,"unknown");
+            case "lifecycle:" -> !flag(f,"inverted_only") || truth(row,"inverted");
             case "sourcing:" -> !flag(f,"invalid_path_only") || truth(row,"invalid_path");
             case "independent:" -> !flag(f,"derived_only") || truth(row,"derived_rejected");
             case "orders:" -> !flag(f,"negative_only") || truth(row,"negative");
@@ -143,6 +144,7 @@ public abstract class PlanningReportController extends PlanningCommandController
             case "channel:" -> "transaction_line day";
             case "customer:" -> "sold_to_id group_id period";
             case "demand:" -> "origin demand_type unit day";
+            case "lifecycle:" -> "product_code region_code lifecycle_node";
             case "sourcing:" -> "source_code product_code candidate_plant supply_period";
             case "independent:" -> "source_line product_code customer_code demand_week";
             case "orders:" -> "order_no line_no delivery_batch";
@@ -200,6 +202,8 @@ public abstract class PlanningReportController extends PlanningCommandController
                         rows.stream().mapToLong(r->r.path("result_value").asLong(0)).sum());
                 }
             }
+            case "lifecycle:" -> count(result,"inverted_count",!rows.isEmpty() && rows.stream().allMatch(r->r.has("inverted")),
+                rows.stream().filter(r->truth(r,"inverted")).count());
             case "sourcing:" -> {
                 var assessed=rows.stream().filter(r->!"已冲销".equals(r.path("path_status").asString(""))).toList();
                 long failed=assessed.stream().filter(r->truth(r,"invalid_path")).count();

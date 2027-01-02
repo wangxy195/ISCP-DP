@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 125 张物理表、887 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 127 张物理表、906 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -1892,6 +1892,48 @@ DP-02-004 独立需求导入 · 业务关系
 - `FOREIGN KEY (upstream) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX independent_source_pkey ON planning.independent_source USING btree (source_id)`
 
+### planning.lifecycle_line
+
+DP-02-006 生命周期接入 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|product_code|text|否||产品编码|
+|region_code|text|否||区域编码|
+|lifecycle_node|text|否||区域波次节点|
+|launch_date|text|否||上市日|
+|end_date|text|否||退市截止日（含）|
+|evaluation_date|text|否||阶段判定日|
+|approval_status|text|否||节点批准状态|
+|replacement_product|text|否||替代产品编码|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX lifecycle_business_key ON planning.lifecycle_line USING btree (version_id, product_code, region_code, lifecycle_node)`
+- `CREATE UNIQUE INDEX lifecycle_line_pkey ON planning.lifecycle_line USING btree (version_id, "position")`
+
+### planning.lifecycle_source
+
+DP-02-006 生命周期接入 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX lifecycle_source_pkey ON planning.lifecycle_source USING btree (source_id)`
+
 ### planning.market
 
 DP-01-002 区域与可售 · 业务关系
@@ -1941,11 +1983,11 @@ DP-01-002 区域与可售 · 候选输入明细
 |source_ref|text|否||来源引用|
 |business_date|text|否||业务日期原值|
 |country_code|text|否||country code|
-|region_code|text|否||region code|
+|region_code|text|否||区域编码|
 |sku_code|text|否||sku code|
 |day_key|text|否||day key|
 |sales_region|text|否||sales region|
-|launch_date|text|否||launch date|
+|launch_date|text|否||上市日|
 |demand_date|text|否||demand date|
 |channel|text|否||channel|
 |dc|text|否||dc|

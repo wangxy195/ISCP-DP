@@ -1,4 +1,5 @@
 import {Sourcing} from '../features/DP-02/DP-02-005/sourcing/Dp02005Page'
+import {Lifecycle} from '../features/DP-02/DP-02-006/lifecycle/Dp02006Page'
 import {Independent} from '../features/DP-02/DP-02-004/independent/Dp02004Page'
 import {Orders} from '../features/DP-02/DP-02-001/orders/Dp02001Page'
 import type {Component} from 'vue'
@@ -49,6 +50,7 @@ export const pages = [
   page(3,'orders','订单与出货接入',Orders),
   page(3,'independent','独立需求导入',Independent),
   page(3,'sourcing','外部供源信号接入',Sourcing),
+  page(3,'lifecycle','生命周期接入',Lifecycle),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

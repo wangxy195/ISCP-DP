@@ -15,6 +15,7 @@ public abstract class RevisionRules extends PlanningRules {
         this.values=values;
     }
 
+    protected boolean eligible(ObjectNode row) { return true; }
     protected abstract void effectiveRevision(ObjectNode row);
     protected boolean reversalMatches(ObjectNode reversal,ObjectNode original) { return true; }
 
@@ -52,6 +53,11 @@ public abstract class RevisionRules extends PlanningRules {
                 }
                 duplicates++;
             }
+        }
+        revisions.values().removeIf(row->!eligible(row));
+        if (revisions.isEmpty()) {
+            for (var row:group) reject(row,"E104","approval_status","该波次尚无批准节点");
+            return;
         }
         ObjectNode last=null;
         for (var row:revisions.values()) {
