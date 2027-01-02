@@ -4,6 +4,7 @@ import {Linkage} from '../features/DP-02/DP-02-007/linkage/Dp02007Page'
 import {Cleaning} from '../features/DP-02/DP-02-008/cleaning/Dp02008Page'
 import {Ledger} from '../features/DP-02/DP-02-009/ledger/Dp02009Page'
 import {Attainment} from '../features/DP-02/DP-02-010/attainment/Dp02010Page'
+import {Opportunity} from '../features/DP-03/DP-03-001/opportunity/Dp03001Page'
 import {Independent} from '../features/DP-02/DP-02-004/independent/Dp02004Page'
 import {Orders} from '../features/DP-02/DP-02-001/orders/Dp02001Page'
 import type {Component} from 'vue'
@@ -28,7 +29,7 @@ import {Submission} from '../features/DP-01/DP-01-011/submission/Dp01011Page'
 import {Comparison} from '../features/DP-09/DP-09-001/comparison/Dp09001Page'
 import {BusinessAudit} from '../features/DP-09/DP-09-005/businessaudit/Dp09005Page'
 import {MasterQuality} from '../features/DP-10/DP-10-005/masterquality/Dp10005Page'
-export const groups = ['产品与市场','计划配置','发布与治理','需求信号与历史']
+export const groups = ['产品与市场','计划配置','发布与治理','需求信号与历史','商机转预测']
 function page(group:number,key:string,label:string,component:Component) {
   return {group:groups[group],key,label,component}
 }
@@ -59,6 +60,7 @@ export const pages = [
   page(3,'cleaning','历史清洗与缺货标识',Cleaning),
   page(3,'ledger','多信号账本',Ledger),
   page(3,'attainment','客户预测与兑现率',Attainment),
+  page(4,'opportunity','CRM商机加权与交付分期',Opportunity),
   page(2,'editor','演示审批',Reviews)
 ]
 export const useNavigation = defineStore('navigation',{

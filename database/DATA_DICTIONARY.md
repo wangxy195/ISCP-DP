@@ -1,6 +1,6 @@
 # 本地 PostgreSQL 数据字典
 
-共 138 张物理表、1010 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
+共 141 张物理表、1044 个字段。字段按库内顺序排列。约束及索引来自 PostgreSQL 系统目录。
 
 ## 待迁移的 JSONB 列
 
@@ -2276,6 +2276,81 @@ DP-01-002 区域与可售 · 业务关系
 - `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
 - `CREATE UNIQUE INDEX market_warehouses_parent_id_position_key ON planning.market_warehouses USING btree (parent_id, "position")`
 - `CREATE UNIQUE INDEX market_warehouses_pkey ON planning.market_warehouses USING btree (row_id)`
+
+### planning.opportunity_line
+
+DP-03-001 CRM商机加权与交付分期 · 候选输入明细
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|version_id|uuid|是||版本标识|
+|position|integer|是||集合内次序|
+|source_ref|text|否||来源引用|
+|business_date|text|否||业务日期原值|
+|opportunity_id|text|否||商机编码|
+|product_code|text|否||产品编码|
+|delivery_week|text|否||首交付周|
+|remaining_qty|text|否||未转余额|
+|win_rate|text|否||校准赢率|
+|week_count|text|否||交付周数|
+|change_seq|text|否||来源变更序号|
+|event_type|text|否||快照、修订、发运或冲销|
+|reversal_ref|text|否||被冲销来源行|
+|updated_at|text|否||来源更新时间|
+|received_at|text|否||来源接收时间|
+
+- `PRIMARY KEY (version_id, "position")`
+- `FOREIGN KEY (version_id) REFERENCES dp.version_header(id)`
+- `CREATE INDEX opportunity_business_key ON planning.opportunity_line USING btree (version_id, opportunity_id, product_code, delivery_week)`
+- `CREATE UNIQUE INDEX opportunity_line_pkey ON planning.opportunity_line USING btree (version_id, "position")`
+
+### planning.opportunity_project
+
+DP-03-001 CRM商机加权与交付分期 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|opportunity_id|text|是||商机编码|
+|product_code|text|是||产品编码|
+|project_ref|text|是||原始项目引用|
+|stage_code|text|是||商机阶段|
+|total_qty|numeric(24,8)|是||原始商机量|
+|converted_qty|numeric(24,8)|是||已转订单量|
+|order_ref|text|否||已转订单引用|
+|large_order_ref|text|否||指定大单引用|
+|win_rate|numeric(9,8)|是||校准赢率|
+|close_date|date|是||预计成交日|
+|offset_days|integer|是||交付偏移天数|
+|week_count|integer|是||交付周数|
+|approved_shares|numeric(9,8)[]|是||各周批准分期比例，空数组代表等分|
+|received_at|timestamp with time zone|是||来源接收时间|
+
+- `CHECK (((converted_qty >= (0)::numeric) AND (converted_qty <= total_qty)))`
+- `CHECK (((converted_qty = (0)::numeric) OR (order_ref IS NOT NULL)))`
+- `CHECK (((cardinality(approved_shares) = 0) OR (cardinality(approved_shares) = week_count)))`
+- `CHECK (((offset_days >= 0) AND (offset_days <= 3650)))`
+- `PRIMARY KEY (source_id, opportunity_id, product_code)`
+- `FOREIGN KEY (source_id) REFERENCES planning.opportunity_source(source_id)`
+- `CHECK ((total_qty >= (0)::numeric))`
+- `CHECK (((week_count >= 1) AND (week_count <= 52)))`
+- `CHECK (((win_rate >= (0)::numeric) AND (win_rate <= (1)::numeric)))`
+- `CREATE UNIQUE INDEX opportunity_project_pkey ON planning.opportunity_project USING btree (source_id, opportunity_id, product_code)`
+
+### planning.opportunity_source
+
+DP-03-001 CRM商机加权与交付分期 · 业务关系
+
+|字段|类型|非空|默认值|说明|
+|---|---|---|---|---|
+|source_id|text|是||来源标识|
+|upstream|text|是||上游截面|
+|unit|text|是||计量单位|
+|cutoff|timestamp with time zone|是||截面截止时间|
+
+- `PRIMARY KEY (source_id)`
+- `FOREIGN KEY (source_id) REFERENCES dp.source_registry(id)`
+- `CREATE UNIQUE INDEX opportunity_source_pkey ON planning.opportunity_source USING btree (source_id)`
 
 ### planning.orders_line
 

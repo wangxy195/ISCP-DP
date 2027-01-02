@@ -4,12 +4,14 @@ from pathlib import Path
 import psycopg
 
 root=Path(__file__).resolve().parents[1]
-domains=dict(attainment='DP-02-010 客户预测与兑现率',ledger='DP-02-009 多信号账本',cleaning='DP-02-008 历史清洗与缺货标识',linkage='DP-02-007 订单、出货与 POS 关联',lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
+domains=dict(opportunity='DP-03-001 CRM商机加权与交付分期',attainment='DP-02-010 客户预测与兑现率',ledger='DP-02-009 多信号账本',cleaning='DP-02-008 历史清洗与缺货标识',linkage='DP-02-007 订单、出货与 POS 关联',lifecycle='DP-02-006 生命周期接入',sourcing='DP-02-005 外部供源信号',independent='DP-02-004 独立需求导入',orders='DP-02-001 订单与出货接入',market='DP-01-002 区域与可售',channel='DP-01-003 渠道',customer='DP-01-004 客户',
     demand='DP-01-005 计量',handover='DP-01-009 岗位',calendar='DP-01-012 日历',cycle='DP-01-007 节奏',
     freeze='DP-01-008 冻结',template='DP-01-013 模板',submission='DP-01-011 提报',comparison='DP-09-001 比较',
     audit='DP-09-005 业务审计',quality='DP-10-005 主数据校验')
 domains['import']='DP-01-005 导入来源'
-labels=dict(target_period='目标期',lead_time='提前期编码',due_qty='到期原报',next_qty='下期原报',due_date='目标到期日',closed_at='关账时间',
+labels=dict(opportunity_id='商机编码',delivery_week='首交付周',remaining_qty='未转余额',win_rate='校准赢率',week_count='交付周数',
+ project_ref='原始项目引用',stage_code='商机阶段',total_qty='原始商机量',converted_qty='已转订单量',order_ref='已转订单引用',large_order_ref='指定大单引用',
+ close_date='预计成交日',offset_days='交付偏移天数',approved_shares='各周批准分期比例，空数组代表等分',target_period='目标期',lead_time='提前期编码',due_qty='到期原报',next_qty='下期原报',due_date='目标到期日',closed_at='关账时间',
  channel_code='渠道编码',feed_code='信号来源编码',signal_day='信号日期',sold_qty='售出量',activated_qty='激活量',inventory_qty='库存量',inventory_at='库存有效时点',
  sku_code='SKU 编码',site_code='地点编码',history_day='历史日',raw_qty='原始关账量',stockout_flag='缺货标志',median_qty='送入核对的同类日中位数',
  evidence_ref='缺货证据引用',channel='渠道编码',actual_ref='关账实绩引用',phase_code='生命周期阶段',abnormal='异常日标识',order_line='订单行编码',shipment_line='发运行编码',pos_ref='零售流水编码',pos_qty='终端售出量原值',link_share='授权关联份额',region_code='区域编码',launch_date='上市日',lifecycle_node='区域波次节点',end_date='退市截止日（含）',evaluation_date='阶段判定日',

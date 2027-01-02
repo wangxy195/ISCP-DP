@@ -23,6 +23,11 @@ public record PlanningSource(String id,long product,String version,String snapsh
             for (String key:List.of("day","window","owner","cutoff")) reduced.set(key,config.get(key));
             return reduced;
         }
+        if (prefix.equals("opportunity:")) {
+            var summary=JSON.createObjectNode();
+            for (String key:List.of("cutoff","upstream","unit")) summary.set(key,config.get(key));
+            return summary;
+        }
         var copy=config.deepCopy();
         if (prefix.equals("cleaning:")) copy.remove("observations");
         if (prefix.equals("linkage:")) copy.remove("bridges");
@@ -69,7 +74,12 @@ public record PlanningSource(String id,long product,String version,String snapsh
             if (cache.containsKey(key)) return cache.get(key);
             // Match the representation of database-local timestamps in persisted hashes.
             var entries=db.queryForList("""
-                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'attainment:%' THEN
+                SELECT s.product_id,v.version_code,v.snapshot_id,CASE WHEN s.region LIKE 'opportunity:%' THEN
+                    (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('projects',coalesce((
+                        SELECT jsonb_agg(to_jsonb(p)-'source_id' ORDER BY p.opportunity_id,p.product_code)
+                        FROM planning.opportunity_project p WHERE p.source_id=i.source_id AND p.received_at<=i.cutoff),'[]'::jsonb)))::text
+                     FROM planning.opportunity_source i WHERE i.source_id=s.id)
+                    WHEN s.region LIKE 'attainment:%' THEN
                     (SELECT ((to_jsonb(i)-'source_id')||jsonb_build_object('periods',coalesce((
                         SELECT jsonb_object_agg(p.target_period,to_jsonb(p)-'source_id'-'target_period' ORDER BY p.target_period)
                         FROM planning.attainment_period p WHERE p.source_id=i.source_id),'{}'::jsonb)))::text
@@ -127,7 +137,7 @@ public record PlanningSource(String id,long product,String version,String snapsh
             String[] parts=region.split(":",2);
             String kind=parts.length==1?"":parts[0];
             PlanningSource parent=null;
-            if (kind.equals("lifecycle") || kind.equals("sourcing")) {
+            if (kind.equals("opportunity") || kind.equals("lifecycle") || kind.equals("sourcing")) {
                 hash=digest("DEMO-01",id,product,snapshot,version,cfg,start,end);
             } else if (kind.equals("quality")) {
                 cutoff(cfg,kind);

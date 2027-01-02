@@ -1,0 +1,3 @@
+source_ref,business_date,opportunity_id,product_code,delivery_week,remaining_qty,win_rate,week_count,change_seq,event_type,reversal_ref,updated_at,received_at
+S3,2027-04-01,O01,K01,2027-W14,200,0.6,3,3,REVISION,,2027-04-01T09:00:00+08:00,2027-04-01T10:00:00+08:00
+S2,2027-04-01,O01,K01,2027-W14,210,0.6,3,2,REVISION,,2027-04-01T08:00:00+08:00,2027-04-01T11:00:00+08:00

@@ -23,7 +23,7 @@ final class PlanningInput {
         for (int i=0;i<names.length;i++) aliases.put(names[i],this.fields.get(i+2));
     }
 
-    boolean traced() { return Set.of("quality:","comparison:","audit:","attainment:","ledger:","cleaning:","linkage:","lifecycle:","sourcing:","independent:","orders:").contains(prefix); }
+    boolean traced() { return Set.of("quality:","comparison:","audit:","opportunity:","attainment:","ledger:","cleaning:","linkage:","lifecycle:","sourcing:","independent:","orders:").contains(prefix); }
 
     private static void valid(boolean ok) {
         if (!ok) throw new IllegalArgumentException("Invalid command");
@@ -37,7 +37,7 @@ final class PlanningInput {
             case "" -> line.put("channel","DIRECT").put("dc","DC-CN");
             case "customer:" -> line.put("unit","台");
             case "demand:" -> line.put("included",false);
-            case "attainment:","ledger:","cleaning:","linkage:" -> line.put("change_seq","1").put("event_type","REVISION");
+            case "opportunity:","attainment:","ledger:","cleaning:","linkage:" -> line.put("change_seq","1").put("event_type","REVISION");
             case "lifecycle:" -> line.put("approval_status","APPROVED").put("change_seq","1").put("event_type","REVISION");
             case "independent:","sourcing:" -> line.put("change_seq","1").put("event_type","REVISION");
             case "orders:" -> line.put("change_seq","1").put("event_type","SNAPSHOT").put("source_system","ERP-DEMO");
@@ -55,6 +55,7 @@ final class PlanningInput {
             } else if (value.isNull() && line.get(field).isNull()) continue;
             else {
                 valid(value.isString() || (value.isNumber() && (prefix.equals("customer:") ||
+                    (prefix.equals("opportunity:") && Set.of("remaining_qty","win_rate","week_count","change_seq").contains(field)) ||
                     (prefix.equals("attainment:") && Set.of("due_qty","shipped_qty","next_qty","change_seq").contains(field)) ||
                     (prefix.equals("ledger:") && Set.of("shipped_qty","sold_qty","activated_qty","ordered_qty","inventory_qty","change_seq").contains(field)) ||
                     (prefix.equals("cleaning:") && Set.of("raw_qty","median_qty","change_seq").contains(field)) ||
@@ -92,7 +93,7 @@ final class PlanningInput {
         for (String k:COMMON) body.putNull(k);
         body.put("note","");
         if (traced()) body.putNull("release_id").putNull("payload_digest");
-        if (prefix.equals("attainment:") || prefix.equals("ledger:") || prefix.equals("cleaning:") || prefix.equals("linkage:") || prefix.equals("lifecycle:") || prefix.equals("orders:") || prefix.equals("sourcing:") || prefix.equals("independent:")) body.put("incremental",false);
+        if (prefix.equals("opportunity:") || prefix.equals("attainment:") || prefix.equals("ledger:") || prefix.equals("cleaning:") || prefix.equals("linkage:") || prefix.equals("lifecycle:") || prefix.equals("orders:") || prefix.equals("sourcing:") || prefix.equals("independent:")) body.put("incremental",false);
         if (prefix.equals("template:")) body.put("mbg_confirm",false);
         if (prefix.equals("comparison:")) body.put("replace_snapshot",false).put("edit_leaf",false);
         for (var item:raw.properties()) {

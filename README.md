@@ -14,7 +14,13 @@
 | PostgreSQL、Psycopg、Alembic | [迁移脚本](database/migrations/versions/) | [工单表和观察记录表](database/migrations/versions/s02_014_quality.py) · [演示数据](scripts/quality-seed.sql) |
 | 测试和契约 | [OpenAPI](contracts/demo.openapi.json) · [后端测试](backend/tests/) | [接口测试](backend/tests/quality_check.py) · [浏览器演练](scripts/quality-browser.mjs) |
 
-业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 22 个功能。
+业务源码从 [前端功能目录](frontend/src/features/) 或 [后端功能目录](backend/src/main/java/com/iscp/dp/) 进入，按 `DP-01/DP-01-001/product` 逐级定位。文件名前缀为 `Dp01001`。Java 包名用 `dp01.dp01001.product`，避免连字符。运行 `python3 scripts/check_layout.py` 核对已实现的 23 个功能。
+
+## S03 CRM商机加权与交付分期
+
+[商机工作台](http://127.0.0.1:15173/#/opportunity) · [Vue 页面](frontend/src/features/DP-03/DP-03-001/opportunity/) · [Java 规则](backend/src/main/java/com/iscp/dp/DP-03/DP-03-001/opportunity/) · [接口约定](contracts/openapi/DP-03-001.md) · [合成 CSV](tests/fixtures/DP-03-001/)
+
+启动时应用 V027。在「商机转预测」预览每周候选，在「商机贡献」查看原项目、已转量、各周分期和未分期余额。构建后运行 `bash scripts/platform_smoke.sh opportunity`，设置 `DP_OPPORTUNITY_SECONDS=900` 附加 15 分钟并发和万行核验。
 
 ## S03 客户预测与兑现率
 
